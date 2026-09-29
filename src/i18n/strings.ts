@@ -34,6 +34,24 @@ export const strings = {
     },
     fps: (fps: number, delegate: string) => `Tracking ${fps.toFixed(0)} FPS · ${delegate} delegate`,
   },
+  attempt: {
+    correctThis: 'CORRECT THIS',
+    locked: 'LOCKED',
+    lockedDetail: 'Target held steady. Signal accepted.',
+    ready: 'Show the ghost direction and hold steady.',
+    holdProgress: 'Target hold progress',
+    actions: {
+      SEARCHING: 'SEARCHING',
+      CORRECT_THIS: 'CORRECT THIS',
+      HOLD: 'HOLD STEADY',
+      LOCKED: 'LOCKED',
+    },
+  },
+  sandbox: {
+    label: 'Error Mode camera sandbox',
+    target: 'Diagnostic target',
+    live: 'Live analyzer · real landmarks',
+  },
 } as const
 
 function sideNominative(side: ArmSide): string {

@@ -1,0 +1,75 @@
+import { useEffect, useRef } from 'react'
+import type { LiveAttemptState } from '../recognition/liveAttempt'
+import type { PoseFrame } from '../vision/landmarkTypes'
+import { POSE_LANDMARK } from '../vision/landmarkTypes'
+import { toRecognitionSpace } from '../vision/normalization'
+import { signedAngleDiff } from '../utils/math'
+
+interface TargetPoseOverlayProps {
+  frameRef: React.MutableRefObject<PoseFrame | null>
+  videoRef: React.RefObject<HTMLVideoElement | null>
+  attempt: LiveAttemptState | null
+}
+
+export function TargetPoseOverlay({ frameRef, videoRef, attempt }: TargetPoseOverlayProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const attemptRef = useRef(attempt)
+
+  useEffect(() => { attemptRef.current = attempt }, [attempt])
+
+  useEffect(() => {
+    let animationFrame = 0
+    const draw = () => {
+      const canvas = canvasRef.current
+      const video = videoRef.current
+      const frame = frameRef.current
+      const current = attemptRef.current
+      if (canvas && video) {
+        const rect = video.getBoundingClientRect()
+        const dpr = window.devicePixelRatio || 1
+        const width = Math.max(1, Math.round(rect.width * dpr))
+        const height = Math.max(1, Math.round(rect.height * dpr))
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width
+          canvas.height = height
+        }
+        const context = canvas.getContext('2d')
+        const landmarks = frame?.landmarks
+        if (context && landmarks && current) {
+          context.clearRect(0, 0, width, height)
+          const shoulderIndex = current.target.side === 'left' ? POSE_LANDMARK.leftShoulder : POSE_LANDMARK.rightShoulder
+          const shoulder = landmarks[shoulderIndex]
+          if (shoulder) {
+            const anchor = toRecognitionSpace(shoulder)
+            const length = Math.max(30, Math.min(width, height) * 0.27)
+            const targetRadians = current.target.angleDeg * Math.PI / 180
+            const target = { x: anchor.x + Math.sin(targetRadians) * length / width, y: anchor.y - Math.cos(targetRadians) * length / height }
+            const measured = current.error?.measuredValue
+            const delta = current.error?.deltaDeg ?? (measured === undefined ? 0 : signedAngleDiff(measured, current.target.angleDeg))
+            context.lineWidth = 4 * dpr
+            context.setLineDash([10 * dpr, 8 * dpr])
+            context.strokeStyle = current.locked ? '#d6f36b' : current.error ? '#ffb86b' : '#a4d8ff'
+            context.beginPath()
+            context.moveTo(anchor.x * width, anchor.y * height)
+            context.lineTo(target.x * width, target.y * height)
+            context.stroke()
+            context.setLineDash([])
+            context.beginPath()
+            context.arc(target.x * width, target.y * height, 8 * dpr, 0, Math.PI * 2)
+            context.stroke()
+            context.font = `${Math.max(11, 12 * dpr)}px ui-monospace, monospace`
+            context.fillStyle = context.strokeStyle
+            context.fillText(`${Math.round(Math.abs(delta))}°`, target.x * width + 12 * dpr, target.y * height)
+          }
+        } else if (context) {
+          context.clearRect(0, 0, width, height)
+        }
+      }
+      animationFrame = requestAnimationFrame(draw)
+    }
+    animationFrame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(animationFrame)
+  }, [frameRef, videoRef])
+
+  return <canvas ref={canvasRef} className="target-pose-overlay" aria-hidden="true" />
+}

@@ -1,18 +1,29 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCamera, type CameraStatus } from '../hooks/useCamera'
 import { usePoseTracking } from '../hooks/usePoseTracking'
 import { strings } from '../i18n/strings'
 import { SkeletonOverlay } from './SkeletonOverlay'
 import { DebugOverlay } from './DebugOverlay'
 import { useSectorRecognition } from '../hooks/useSectorRecognition'
+import { TargetPoseOverlay } from './TargetPoseOverlay'
+import { ErrorHint } from './ErrorHint'
+import type { PoseTarget } from '../recognition/errorTypes'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
+const targets = {
+  A: { symbol: 'A', side: 'left', angleDeg: 0, expectsTorsoAligned: true },
+  B: { symbol: 'B', side: 'left', angleDeg: 45, expectsTorsoAligned: true },
+  C: { symbol: 'C', side: 'right', angleDeg: 90, expectsTorsoAligned: true },
+} satisfies Record<string, PoseTarget>
 
 export function CameraStage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
-  const sectors = useSectorRecognition(pose.frameRef)
+  const sandbox = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1' && new URLSearchParams(window.location.search).get('sandbox') === '1'
+  const [selectedTarget, setSelectedTarget] = useState<keyof typeof targets>('A')
+  const target = useMemo(() => targets[selectedTarget], [selectedTarget])
+  const sectors = useSectorRecognition(pose.frameRef, target)
 
   useEffect(() => {
     const video = videoRef.current
@@ -46,6 +57,7 @@ export function CameraStage() {
           aria-label={strings.camera.title}
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
+        <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={sectors.attempt} />
         <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
@@ -58,6 +70,23 @@ export function CameraStage() {
           </div>
         )}
       </div>
+
+      {sandbox && (
+        <div className="error-sandbox" aria-label={strings.sandbox.label}>
+          <label htmlFor="sandbox-target">{strings.sandbox.target}</label>
+          <select id="sandbox-target" value={selectedTarget} onChange={(event) => setSelectedTarget(event.target.value as keyof typeof targets)}>
+            {Object.keys(targets).map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
+          </select>
+          <span>{strings.sandbox.live}</span>
+        </div>
+      )}
+
+      <ErrorHint
+        hint={sectors.attempt?.hint ?? null}
+        action={sectors.attempt?.action ?? 'SEARCHING'}
+        holdProgress={sectors.attempt?.holdProgress ?? 0}
+        locked={sectors.attempt?.locked ?? false}
+      />
 
       {status === 'ready' && (
         <div className="camera-status" role="status" aria-live="polite">
