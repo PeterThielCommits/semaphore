@@ -4,7 +4,8 @@
 Инструмент: `?debug=1` → `Record visibility 10s`; результаты recorder выводятся в DevTools.
 Результат: PENDING — требуется ручной camera test (оборудование и дистанция не зафиксированы).
 ## M2 Дрожание углов (S3B)   4 позы × 10 с
-<поза: рука L/R: raw range, smoothed range, std>
+Инструмент: `?debug=1` → `Record jitter 10s`; результаты raw/smoothed min/max/range/std выводятся в DevTools как `[jitter-recorder]`.
+Результат: PENDING — требуется ручной camera test в позах: руки горизонтально; одна вверх/одна вниз; диагонали; обе подняты.
 ## M3 FPS (S2B)
 Инструмент: `?debug=1` → поле `fps`, delegate и model status.
 Результат: PENDING — требуется ручной camera test.

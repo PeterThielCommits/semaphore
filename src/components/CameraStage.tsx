@@ -4,6 +4,7 @@ import { usePoseTracking } from '../hooks/usePoseTracking'
 import { strings } from '../i18n/strings'
 import { SkeletonOverlay } from './SkeletonOverlay'
 import { DebugOverlay } from './DebugOverlay'
+import { useSectorRecognition } from '../hooks/useSectorRecognition'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 
@@ -11,6 +12,7 @@ export function CameraStage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
+  const sectors = useSectorRecognition(pose.frameRef)
 
   useEffect(() => {
     const video = videoRef.current
@@ -44,7 +46,7 @@ export function CameraStage() {
           aria-label={strings.camera.title}
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
-        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} />
+        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
             <p>{strings.camera.states[status]}</p>

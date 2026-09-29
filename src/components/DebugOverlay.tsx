@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import type { PoseFrame } from '../vision/landmarkTypes'
 import { POSE_LANDMARK } from '../vision/landmarkTypes'
 import { VISION_CONFIG } from '../recognition/thresholds'
+import type { SectorRecognitionResult } from '../recognition/sectorQuantizer'
+import { circularJitterStats } from '../utils/timing'
 
 interface DebugOverlayProps {
   frameRef: React.MutableRefObject<PoseFrame | null>
   fps: number
   status: string
   delegate: string | null
+  sectorResult: SectorRecognitionResult | null
+  sectorResultRef: React.MutableRefObject<SectorRecognitionResult | null>
 }
 
 const keyIndices = [POSE_LANDMARK.leftShoulder, POSE_LANDMARK.rightShoulder, POSE_LANDMARK.leftElbow, POSE_LANDMARK.rightElbow, POSE_LANDMARK.leftWrist, POSE_LANDMARK.rightWrist]
 
-export function DebugOverlay({ frameRef, fps, status, delegate }: DebugOverlayProps) {
+export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, sectorResultRef }: DebugOverlayProps) {
   const [visible, setVisible] = useState<number[]>([])
-  const [recording, setRecording] = useState(false)
+  const [recording, setRecording] = useState<'visibility' | 'jitter' | null>(null)
   const startedAt = useRef(0)
-  const samples = useRef<number[][]>([])
+  const visibilitySamples = useRef<number[][]>([])
+  const samples = useRef<{ raw: number[]; smoothed: number[] }[]>([])
   const enabled = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1'
 
   useEffect(() => {
@@ -26,12 +31,27 @@ export function DebugOverlay({ frameRef, fps, status, delegate }: DebugOverlayPr
       const landmarks = frameRef.current?.landmarks
       const values = keyIndices.map((index) => landmarks?.[index]?.visibility ?? 0)
       setVisible(values)
-      if (recording) {
-        samples.current.push(values)
-        if (performance.now() - startedAt.current >= VISION_CONFIG.recorderDurationMs) {
-          setRecording(false)
-          const percentages = keyIndices.map((_, index) => Math.round((samples.current.filter((sample) => sample[index] >= VISION_CONFIG.minVisibility).length / Math.max(1, samples.current.length)) * 100))
-          console.info('[visibility-recorder]', { frames: samples.current.length, percentages })
+      if (recording === 'visibility') {
+        visibilitySamples.current.push(values)
+      }
+      if (recording === 'jitter') {
+        const current = sectorResultRef.current
+        if (current) {
+          samples.current.push({
+            raw: [current.left.rawAngleDeg, current.right.rawAngleDeg],
+            smoothed: [current.left.smoothedAngleDeg, current.right.smoothedAngleDeg],
+          })
+        }
+      }
+      if (recording && performance.now() - startedAt.current >= VISION_CONFIG.recorderDurationMs) {
+        setRecording(null)
+        if (recording === 'visibility') {
+          const percentages = keyIndices.map((_, index) => Math.round((visibilitySamples.current.filter((sample) => sample[index] >= VISION_CONFIG.minVisibility).length / Math.max(1, visibilitySamples.current.length)) * 100))
+          console.info('[visibility-recorder]', { frames: visibilitySamples.current.length, percentages })
+        } else {
+          const raw = [0, 1].map((index) => circularJitterStats(samples.current.map((sample) => sample.raw[index])))
+          const smoothed = [0, 1].map((index) => circularJitterStats(samples.current.map((sample) => sample.smoothed[index])))
+          console.info('[jitter-recorder]', { frames: samples.current.length, raw, smoothed })
         }
       }
       frame = requestAnimationFrame(update)
@@ -47,8 +67,23 @@ export function DebugOverlay({ frameRef, fps, status, delegate }: DebugOverlayPr
     <span>delegate: {delegate ?? '—'}</span>
     <span>fps: {fps.toFixed(0)}</span>
     <span>visibility: {visible.map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
-    <button type="button" onClick={() => { samples.current = []; startedAt.current = performance.now(); setRecording(true) }} disabled={recording}>
-      {recording ? 'Recording 10s…' : 'Record visibility 10s'}
+    <span>left: {formatSector(sectorResult?.left)} · right: {formatSector(sectorResult?.right)}</span>
+    <span>hold: {formatHold(sectorResult?.left.hold)} · {formatHold(sectorResult?.right.hold)}</span>
+    <button type="button" onClick={() => { visibilitySamples.current = []; startedAt.current = performance.now(); setRecording('visibility') }} disabled={recording !== null}>
+      {recording === 'visibility' ? 'Recording visibility 10s…' : 'Record visibility 10s'}
+    </button>
+    <button type="button" onClick={() => { samples.current = []; startedAt.current = performance.now(); setRecording('jitter') }} disabled={recording !== null}>
+      {recording === 'jitter' ? 'Recording jitter 10s…' : 'Record jitter 10s'}
     </button>
   </aside>
+}
+
+function formatSector(arm: SectorRecognitionResult['left'] | undefined): string {
+  if (!arm || !Number.isFinite(arm.smoothedAngleDeg)) return '—'
+  return `${arm.smoothedAngleDeg.toFixed(0)}° / S${arm.sector}${arm.ambiguous ? '?' : ''}`
+}
+
+function formatHold(hold: SectorRecognitionResult['left']['hold'] | undefined): string {
+  if (!hold || hold.candidate === null) return '—'
+  return `S${hold.candidate} ${(hold.progress * 100).toFixed(0)}%${hold.completed ? ' LOCK' : ''}`
 }
