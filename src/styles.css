@@ -82,6 +82,10 @@ h1 {
   margin: 0;
 }
 
+.camera-status p {
+  margin: 0.25rem 0;
+}
+
 .camera-copy p,
 .camera-status {
   margin-top: 0.5rem;

@@ -23,4 +23,13 @@ export const strings = {
       error: 'The camera could not start. Check the device connection and browser settings, then retry.',
     },
   },
+  pose: {
+    retry: 'Retry pose model',
+    states: {
+      loading: 'Loading local pose model…',
+      ready: 'Pose tracking is active.',
+      error: 'The local pose model could not load. Check the model assets and retry.',
+    },
+    fps: (fps: number, delegate: string) => `Tracking ${fps.toFixed(0)} FPS · ${delegate} delegate`,
+  },
 } as const

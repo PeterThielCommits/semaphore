@@ -1,16 +1,16 @@
 # STATE
-LAST_DONE: S1 — camera foundation implemented; automated checks passed; manual camera GATE pending
-CURRENT_PHASE: S1 complete in code, GATE PARTIAL
-NEXT: S2A only after manual S1 camera checks (docs/MASTER_PROMPT.md PART II §54)
-GATES: S0[x] S1[~] S2A[ ] S2B[ ] S3A[ ] S3B[ ] S4A[ ] S4B[ ] S5A[ ] S5B[ ] S5C[ ] S5D[ ] S6A[ ] S6B[ ] S6C[ ] S7A[ ] S7B[ ] S7C[opt] S8A[ ] S8B[ ] S8C[ ] S9A[ ] S9B[ ] S10[ ]
-STACK: react/ts/vite; browser getUserMedia foundation ready; @mediapipe/tasks-vision declared, not initialized; delegate/model/host todo
+LAST_DONE: S2A — self-hosted Pose Landmarker + tracking loop implemented; automated checks passed; manual model/camera GATE pending
+CURRENT_PHASE: S2A complete in code, GATE PARTIAL
+NEXT: S2B after manual S2A model-ready/continuous-landmarks check
+GATES: S0[x] S1[~] S2A[~] S2B[ ] S3A[ ] S3B[ ] S4A[ ] S4B[ ] S5A[ ] S5B[ ] S5C[ ] S5D[ ] S6A[ ] S6B[ ] S6C[ ] S7A[ ] S7B[ ] S7C[opt] S8A[ ] S8B[ ] S8C[ ] S9A[ ] S9B[ ] S10[ ]
+STACK: react/ts/vite; browser getUserMedia + self-hosted @mediapipe/tasks-vision Pose Landmarker Lite; VIDEO mode; GPU with CPU fallback; local model/WASM assets
 CONVENTION: preview mirrored by CSS only; recognition space = 0°=UP, clockwise; coordinate transform and left/right rule deferred to S2B/M4
 WHAT_CHANGED: useCamera statuses/retry/cleanup; CameraStage video and recovery states; local-only privacy copy; camera mount/unmount shell
-TESTS: npm run typecheck ✓; npm test ✓ (no test files in S1); npm run build ✓; Vite HTTP smoke ✓
-GATE_STATUS: PARTIAL — build/runtime shell pass; allow/deny/busy and physical camera indicator cleanup require manual device test
+TESTS: npm run typecheck ✓; npm test ✓ (no test files yet); npm run build ✓; official model URL HEAD 200 ✓
+GATE_STATUS: PARTIAL — code/build pass; model-ready, continuous landmarks, delegate log, and cleanup require manual browser camera test
 ALPHABET: <verified: источник | DEMO alphabet>; ordered pairs: <yes|no|unknown>
 GO/NO-GO: M1 <todo> M2 <todo> M3 <todo> M4 <todo> → level L<после S3B>
-KEY FILES: src/hooks/useCamera.ts; src/components/CameraStage.tsx; src/i18n/strings.ts; src/app/App.tsx; src/styles.css
-KNOWN_LIMITATIONS: MediaStream behavior not verified on a physical camera in this session
-USER_ACTIONS_PENDING: manually test camera allow, deny→permission change→Retry, busy device, Back/unmount indicator off, and browser console
+KEY FILES: src/hooks/useCamera.ts; src/hooks/usePoseTracking.ts; src/vision/poseLandmarker.ts; src/vision/landmarkTypes.ts; src/components/CameraStage.tsx
+KNOWN_LIMITATIONS: MediaStream, WASM/model fetch, GPU/CPU selection, continuous landmarks, and physical cleanup not verified on a real camera in this session
+USER_ACTIONS_PENDING: manually verify S1 camera matrix plus S2A model ready, continuous landmarks/FPS, delegate log, and Back/unmount cleanup
 CUTS_SO_FAR: no pose, canvas, or visual polish in S1 as required
