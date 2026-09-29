@@ -7,4 +7,11 @@ export const VISION_CONFIG = {
   errorBoundaryDeg: 10,
   holdMs: 500,
   cooldownMs: 700,
+  straightElbowDeg: 155,
+  errorPersistMs: 300,
+  hintMinVisibleMs: 1200,
+  minShoulderToTorsoRatio: 0.55,
+  angleToleranceDeg: 20,
+  maxTorsoTiltDeg: 12,
+  stabilityMaxDegPerSec: 30,
 } as const

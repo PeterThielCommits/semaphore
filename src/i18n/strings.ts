@@ -1,3 +1,5 @@
+import type { ArmSide } from '../recognition/errorTypes'
+
 export const strings = {
   app: {
     eyebrow: 'SEMAPHORE',
@@ -15,11 +17,11 @@ export const strings = {
       requesting: 'Waiting for camera permission…',
       ready: 'Camera is ready.',
       denied:
-        'Camera access is blocked. Allow camera access in the browser site settings, then retry.',
+      'Camera access is blocked. Allow camera access in the browser site settings, then retry.',
       busy:
-        'The camera is in use or unavailable. Close other camera apps or tabs, then retry.',
+      'The camera is in use or unavailable. Close other camera apps or tabs, then retry.',
       unsupported:
-        'This browser cannot access the camera here. Use a current browser on HTTPS or localhost, then retry.',
+      'This browser cannot access the camera here. Use a current browser on HTTPS or localhost, then retry.',
       error: 'The camera could not start. Check the device connection and browser settings, then retry.',
     },
   },
@@ -32,4 +34,68 @@ export const strings = {
     },
     fps: (fps: number, delegate: string) => `Tracking ${fps.toFixed(0)} FPS · ${delegate} delegate`,
   },
+} as const
+
+function sideNominative(side: ArmSide): string {
+  return side === 'left' ? 'Левая' : 'Правая'
+}
+
+function sideAccusative(side: ArmSide): string {
+  return side === 'left' ? 'левую' : 'правую'
+}
+
+function sideInstrumental(side: ArmSide): string {
+  return side === 'left' ? 'левой' : 'правой'
+}
+
+function rotationLong(deltaDeg: number): string {
+  return deltaDeg > 0 ? 'по часовой стрелке' : 'против часовой стрелки'
+}
+
+function rotationShort(deltaDeg: number): string {
+  return deltaDeg > 0 ? 'по часовой' : 'против часовой'
+}
+
+function approxAmount(deltaDeg: number): string {
+  return `примерно на ${Math.max(5, Math.round(Math.abs(deltaDeg) / 5) * 5)}°`
+}
+
+/** Corrective hint texts (MASTER §8); numbers always come from measurements. */
+export const hintMessages = {
+  visibility: (side: ArmSide, measured: number, min: number) => ({
+      message: `${sideNominative(side)} рука плохо видна — часть точек вне кадра (видимость ${measured.toFixed(2)} < ${min.toFixed(2)}).`,
+      correctiveAction: 'Отойди на шаг назад, чтобы плечо, локоть и кисть были полностью в кадре, и повтори позу.',
+  }),
+  orientation: (measured: number, min: number) => ({
+      message: `Корпус повёрнут к камере боком (отношение плечи/торс ${measured.toFixed(2)} < ${min.toFixed(2)}).`,
+      correctiveAction: 'Повернись грудью к камере и повтори позу.',
+  }),
+  torsoTilt: (measuredDeg: number, maxDeg: number) => ({
+      message: `Корпус наклонён (${Math.round(Math.abs(measuredDeg))}° > ${maxDeg}°).`,
+      correctiveAction: 'Выпрями корпус и повтори позу.',
+  }),
+  handSide: (expectedSide: ArmSide) => ({
+      message: `Поза показана не той рукой — эта буква задаётся ${sideInstrumental(expectedSide)} рукой.`,
+      correctiveAction: `Покажи позу ${sideInstrumental(expectedSide)} рукой.`,
+  }),
+  elbow: (side: ArmSide, measuredDeg: number, minDeg: number) => ({
+      message: `${sideNominative(side)} рука согнута в локте (${Math.round(measuredDeg)}° < ${minDeg}°).`,
+      correctiveAction: `Выпрями ${sideAccusative(side)} руку и удерживай позу.`,
+  }),
+  armAngle: (side: ArmSide, measuredDeg: number, targetDeg: number, deltaDeg: number) => ({
+      message: `Угол ${sideInstrumental(side)} руки ${Math.round(measuredDeg)}° вместо ${Math.round(targetDeg)}°.`,
+      correctiveAction: `Поверни ${sideAccusative(side)} руку ${rotationLong(deltaDeg)} ${approxAmount(deltaDeg)} и удерживай.`,
+  }),
+  sectorAmbiguity: (side: ArmSide, distanceDeg: number, boundaryDeg: number, targetDeg: number, deltaDeg: number) => ({
+      message: `${sideNominative(side)} рука на границе двух направлений (до границы сектора ${Math.round(distanceDeg)}° ≤ ${boundaryDeg}°).`,
+      correctiveAction: `Сдвинь ${sideAccusative(side)} руку ${rotationShort(deltaDeg)} ${approxAmount(deltaDeg)} — держи ближе к ${Math.round(targetDeg)}°.`,
+  }),
+  unstable: (speedDegPerSec: number, maxDegPerSec: number) => ({
+      message: `Рука движется во время удержания (${Math.round(speedDegPerSec)}°/с > ${Math.round(maxDegPerSec)}°/с).`,
+      correctiveAction: 'Замри примерно на полсекунды, удерживая позу.',
+  }),
+  rearm: (symbol: string) => ({
+      message: `Буква «${symbol}» уже показана без возврата в нейтраль.`,
+      correctiveAction: 'Опусти руки в нейтральную позицию, чтобы повторить букву.',
+  }),
 } as const
