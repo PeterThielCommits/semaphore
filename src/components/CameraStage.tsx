@@ -58,7 +58,7 @@ export function CameraStage() {
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
         <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={sectors.attempt} />
-        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} />
+        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} features={sectors.featuresRef.current} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
             <p>{strings.camera.states[status]}</p>

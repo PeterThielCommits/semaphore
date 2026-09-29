@@ -78,9 +78,11 @@ describe('pose normalization and features', () => {
     expect(transformed.rightArm.armAngleDeg).toBeCloseTo(base.rightArm.armAngleDeg)
   })
 
-  it('reports the least visible landmark for an arm', () => {
+  it('uses robust arm confidence while exposing the weakest landmark', () => {
     const frame = normalizePose(pose({ [POSE_LANDMARK.leftElbow]: { visibility: 0.2 } }))
-    expect(extractPoseFeatures(frame).leftArm.visibility).toBeCloseTo(0.2)
+    const features = extractPoseFeatures(frame)
+    expect(features.leftArm.visibility).toBeCloseTo(1)
+    expect(features.leftArm.landmarkVisibility?.elbow).toBeCloseTo(0.2)
   })
 
   it('uses recognition convention where an upward wrist is zero degrees', () => {
@@ -100,9 +102,25 @@ describe('pose normalization and features', () => {
     expect(features.frameValid).toBe(true)
   })
 
-  it('keeps low confidence on the wrist visible in the arm feature', () => {
+  it('does not fail an arm because only its wrist confidence is noisy', () => {
     const frame = normalizePose(pose({ [POSE_LANDMARK.leftWrist]: { visibility: 0.1 } }))
-    expect(extractPoseFeatures(frame).leftArm.visibility).toBeCloseTo(0.1)
+    const features = extractPoseFeatures(frame)
+    expect(features.leftArm.visibility).toBeCloseTo(1)
+    expect(features.leftArm.landmarkVisibility?.wrist).toBeCloseTo(0.1)
+  })
+
+  it('scores a frontal torso as oriented to camera', () => {
+    const features = extractPoseFeatures(normalizePose(pose()))
+    expect(features.bodyOrientationScore).toBeCloseTo(1)
+  })
+
+  it('scores asymmetric shoulder depth as a turned torso', () => {
+    const turned = pose({
+      [POSE_LANDMARK.leftShoulder]: { z: -0.4 },
+      [POSE_LANDMARK.rightShoulder]: { z: 0.4 },
+    })
+    const features = extractPoseFeatures(normalizePose(turned))
+    expect(features.bodyOrientationScore).toBeLessThan(0.55)
   })
 
   it('marks a frame without hips as invalid only when shoulders are invalid', () => {

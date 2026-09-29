@@ -34,6 +34,21 @@ it('returns null when the measured pose satisfies the target', () => {
     expect(analyzeAttempt(makeFeatures(), makeTarget(), makeContext())).toBeNull()
 })
 
+it('does not report body orientation for a frontal measured frame', () => {
+    const error = analyzeAttempt(makeFeatures({ frame: { bodyOrientationScore: 1, orientationVisibility: 1 } }), makeTarget(), makeContext())
+    expect(error).toBeNull()
+})
+
+it('lets elbow feedback run when the frontal orientation score is healthy', () => {
+    const error = analyzeAttempt(makeFeatures({ left: { elbowAngleDeg: 90 }, frame: { bodyOrientationScore: 1, orientationVisibility: 1 } }), makeTarget(), makeContext())
+    expect(error?.code).toBe('ELBOW_BENT')
+})
+
+it('does not invent a body orientation error when torso landmarks are unreliable', () => {
+    const error = analyzeAttempt(makeFeatures({ frame: { bodyOrientationScore: 0.1, orientationVisibility: 0.2 } }), makeTarget(), makeContext())
+    expect(error).toBeNull()
+})
+
 it('TEST A: wrong angle reports a direction-aware correction', () => {
     const error = analyzeAttempt(makeFeatures({ left: { armAngleDeg: 45 } }), makeTarget(), makeContext())
     expect(error?.code).toBe('ARM_ANGLE')

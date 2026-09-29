@@ -8,8 +8,8 @@ import { LiveAttemptTracker, type LiveAttemptState } from '../recognition/liveAt
 import type { PoseTarget } from '../recognition/errorTypes'
 
 const invalidFeatures: PoseFeatures = {
-  leftArm: { armAngleDeg: Number.NaN, elbowAngleDeg: Number.NaN, wristDistNorm: Number.NaN, visibility: 0 },
-  rightArm: { armAngleDeg: Number.NaN, elbowAngleDeg: Number.NaN, wristDistNorm: Number.NaN, visibility: 0 },
+  leftArm: { armAngleDeg: Number.NaN, elbowAngleDeg: Number.NaN, wristDistNorm: Number.NaN, visibility: 0, landmarkVisibility: { shoulder: 0, elbow: 0, wrist: 0 } },
+  rightArm: { armAngleDeg: Number.NaN, elbowAngleDeg: Number.NaN, wristDistNorm: Number.NaN, visibility: 0, landmarkVisibility: { shoulder: 0, elbow: 0, wrist: 0 } },
   shoulderLineAngleDeg: Number.NaN,
   torsoTiltDeg: Number.NaN,
   shoulderToTorsoRatio: Number.NaN,

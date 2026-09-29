@@ -48,7 +48,7 @@ export function normalizePose(landmarks: readonly PoseLandmark[]): NormalizedPos
   const normalized = landmarks.map((landmark) => {
     const centered = subtract(point(landmark), origin)
     const unrolled = rotate(centered, -rollDeg)
-    return { ...landmark, x: unrolled.x / scale, y: unrolled.y / scale }
+    return { ...landmark, x: unrolled.x / scale, y: unrolled.y / scale, z: (landmark.z ?? 0) / scale }
   })
   return { landmarks: normalized, origin, scale, rollDeg, shoulderWidthFrac: scale, frameValid: true }
 }

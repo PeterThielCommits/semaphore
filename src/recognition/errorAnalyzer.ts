@@ -62,13 +62,19 @@ export function analyzeAttempt(features: PoseFeatures, target: PoseTarget, conte
   }
 
   const ratio = features.shoulderToTorsoRatio
-  const ratioValue = Number.isFinite(ratio) ? ratio : 0
-  if (!Number.isFinite(ratio) || ratio < VISION_CONFIG.minShoulderToTorsoRatio) {
+  const orientationScore = features.bodyOrientationScore ?? ratio
+  const orientationValue = Number.isFinite(orientationScore) ? orientationScore : 0
+  const orientationThreshold = features.bodyOrientationScore === undefined
+    ? VISION_CONFIG.minShoulderToTorsoRatio
+    : VISION_CONFIG.minBodyOrientationScore
+  const orientationReliable = features.orientationVisibility === undefined
+    || features.orientationVisibility >= VISION_CONFIG.minVisibility
+  if (orientationReliable && (!Number.isFinite(orientationScore) || orientationScore < orientationThreshold)) {
     const fields: ErrorFields = {
-      measuredValue: ratioValue,
-      targetValue: VISION_CONFIG.minShoulderToTorsoRatio,
+      measuredValue: orientationValue,
+      targetValue: orientationThreshold,
     }
-    return toError('BODY_ORIENTATION', hintMessages.orientation(ratioValue, VISION_CONFIG.minShoulderToTorsoRatio), fields)
+    return toError('BODY_ORIENTATION', hintMessages.orientation(orientationValue, orientationThreshold), fields)
   }
 
   if (target.expectsTorsoAligned === true && Math.abs(features.torsoTiltDeg) > VISION_CONFIG.maxTorsoTiltDeg) {

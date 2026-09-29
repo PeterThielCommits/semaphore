@@ -3,6 +3,7 @@ import type { PoseFrame } from '../vision/landmarkTypes'
 import { POSE_LANDMARK } from '../vision/landmarkTypes'
 import { VISION_CONFIG } from '../recognition/thresholds'
 import type { SectorRecognitionResult } from '../recognition/sectorQuantizer'
+import type { PoseFeatures } from '../vision/features'
 import { circularJitterStats } from '../utils/timing'
 
 interface DebugOverlayProps {
@@ -12,11 +13,12 @@ interface DebugOverlayProps {
   delegate: string | null
   sectorResult: SectorRecognitionResult | null
   sectorResultRef: React.MutableRefObject<SectorRecognitionResult | null>
+  features: PoseFeatures | null
 }
 
-const keyIndices = [POSE_LANDMARK.leftShoulder, POSE_LANDMARK.rightShoulder, POSE_LANDMARK.leftElbow, POSE_LANDMARK.rightElbow, POSE_LANDMARK.leftWrist, POSE_LANDMARK.rightWrist]
+const keyIndices = [POSE_LANDMARK.leftShoulder, POSE_LANDMARK.rightShoulder, POSE_LANDMARK.leftElbow, POSE_LANDMARK.rightElbow, POSE_LANDMARK.leftWrist, POSE_LANDMARK.rightWrist, POSE_LANDMARK.leftHip, POSE_LANDMARK.rightHip]
 
-export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, sectorResultRef }: DebugOverlayProps) {
+export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, sectorResultRef, features }: DebugOverlayProps) {
   const [visible, setVisible] = useState<number[]>([])
   const [recording, setRecording] = useState<'visibility' | 'jitter' | null>(null)
   const startedAt = useRef(0)
@@ -66,7 +68,9 @@ export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, se
     <span>model: {status}</span>
     <span>delegate: {delegate ?? '—'}</span>
     <span>fps: {fps.toFixed(0)}</span>
-    <span>visibility: {visible.map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
+      <span>visibility S/L/W: {visible.slice(0, 6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
+      <span>hips: {visible.slice(6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
+      <span>orientation: {formatMetric(features?.bodyOrientationScore)} · ratio {formatMetric(features?.shoulderToTorsoRatio)} · torso {formatMetric(features?.torsoTiltDeg)}°</span>
     <span>left: {formatSector(sectorResult?.left)} · right: {formatSector(sectorResult?.right)}</span>
     <span>hold: {formatHold(sectorResult?.left.hold)} · {formatHold(sectorResult?.right.hold)}</span>
     <button type="button" onClick={() => { visibilitySamples.current = []; startedAt.current = performance.now(); setRecording('visibility') }} disabled={recording !== null}>
@@ -76,6 +80,10 @@ export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, se
       {recording === 'jitter' ? 'Recording jitter 10s…' : 'Record jitter 10s'}
     </button>
   </aside>
+}
+
+function formatMetric(value: number | undefined): string {
+  return value !== undefined && Number.isFinite(value) ? value.toFixed(2) : '—'
 }
 
 function formatSector(arm: SectorRecognitionResult['left'] | undefined): string {

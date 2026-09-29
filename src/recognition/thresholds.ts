@@ -11,6 +11,7 @@ export const VISION_CONFIG = {
   errorPersistMs: 300,
   hintMinVisibleMs: 1200,
   minShoulderToTorsoRatio: 0.55,
+  minBodyOrientationScore: 0.55,
   angleToleranceDeg: 20,
   maxTorsoTiltDeg: 12,
   stabilityMaxDegPerSec: 30,
