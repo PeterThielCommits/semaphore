@@ -8,6 +8,9 @@ import { useSectorRecognition } from '../hooks/useSectorRecognition'
 import { TargetPoseOverlay } from './TargetPoseOverlay'
 import { ErrorHint } from './ErrorHint'
 import type { PoseTarget } from '../recognition/errorTypes'
+import type { MissionData } from '../game/missionData'
+import { useMission } from '../hooks/useMission'
+import { sessionElapsedMs } from '../game/sessionEngine'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 const targets = {
@@ -16,7 +19,9 @@ const targets = {
   C: { symbol: 'C', side: 'right', angleDeg: 90, expectsTorsoAligned: true },
 } satisfies Record<string, PoseTarget>
 
-export function CameraStage() {
+interface CameraStageProps { mission: MissionData }
+
+export function CameraStage({ mission }: CameraStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
@@ -24,6 +29,17 @@ export function CameraStage() {
   const [selectedTarget, setSelectedTarget] = useState<keyof typeof targets>('A')
   const target = useMemo(() => targets[selectedTarget], [selectedTarget])
   const sectors = useSectorRecognition(pose.frameRef, target)
+  const missionState = useMission(pose.frameRef, mission, status === 'ready' && pose.status === 'ready')
+  const complete = missionState.session.status === 'COMPLETE'
+  const missionTargets = missionState.targets.map((missionTarget) => ({
+    target: missionTarget,
+    error: missionState.error,
+    hint: missionState.hint,
+    holdProgress: missionState.holdProgress,
+    locked: missionState.recognition.phase === 'SUCCESS',
+    action: missionState.error ? 'CORRECT_THIS' as const : missionState.holdProgress > 0 ? 'HOLD' as const : 'SEARCHING' as const,
+    lastTimestamp: missionState.sectors?.timestamp ?? 0,
+  }))
 
   useEffect(() => {
     const video = videoRef.current
@@ -57,7 +73,7 @@ export function CameraStage() {
           aria-label={strings.camera.title}
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
-        <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={sectors.attempt} />
+        <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={sandbox ? sectors.attempt : null} targets={sandbox ? undefined : missionTargets} />
         <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} features={sectors.featuresRef.current} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
@@ -81,12 +97,35 @@ export function CameraStage() {
         </div>
       )}
 
-      <ErrorHint
-        hint={sectors.attempt?.hint ?? null}
-        action={sectors.attempt?.action ?? 'SEARCHING'}
-        holdProgress={sectors.attempt?.holdProgress ?? 0}
-        locked={sectors.attempt?.locked ?? false}
-      />
+      {!complete && <div className="mission-hud">
+        <div><span>{strings.mission.target}</span><strong>{mission.symbols[missionState.session.targetIndex] ?? 'SEND'}</strong></div>
+        <div><span>{strings.mission.message}</span><strong>{missionState.session.message || '—'}</strong></div>
+        <div><span>{strings.mission.status}</span><strong>{missionState.recognition.phase}</strong></div>
+      </div>}
+
+      {!complete && <p className="mission-prompt">
+        {missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
+        {' '}{strings.mission.deletePrompt}
+      </p>}
+
+      {!complete && <ErrorHint
+        hint={missionState.hint}
+        action={missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
+        holdProgress={missionState.holdProgress}
+        locked={missionState.recognition.phase === 'SUCCESS'}
+      />}
+
+      {complete && <section className="mission-result" role="status" aria-live="polite">
+        <p className="eyebrow">{mission.title}</p>
+        <h2>{strings.mission.resultTitle}</h2>
+        <strong className="result-message">{missionState.session.message}</strong>
+        <dl>
+          <div><dt>{strings.mission.attempts}</dt><dd>{missionState.session.attempts}</dd></div>
+          <div><dt>{strings.mission.errors}</dt><dd>{missionState.session.errors}</dd></div>
+          <div><dt>{strings.mission.corrections}</dt><dd>{missionState.session.corrections}</dd></div>
+          <div><dt>{strings.mission.time}</dt><dd>{(sessionElapsedMs(missionState.session, performance.now()) / 1000).toFixed(1)}s</dd></div>
+        </dl>
+      </section>}
 
       {status === 'ready' && (
         <div className="camera-status" role="status" aria-live="polite">

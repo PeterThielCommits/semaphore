@@ -40,3 +40,7 @@ export function findLetterMapping(
       || (mapping.leftSector === rightSector && mapping.rightSector === leftSector)
   })
 }
+
+export function findLetterMappingBySymbol(symbol: string): LetterMapping | undefined {
+  return DEMO_LETTER_MAPPINGS.find((mapping) => mapping.symbol === symbol)
+}

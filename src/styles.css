@@ -32,6 +32,8 @@ button:focus-visible {
   outline-offset: 4px;
 }
 
+.button-secondary { margin-top: 1rem; color: #f4f7fb; background: #314158; }
+
 .app-shell {
   display: grid;
   min-height: 100vh;
@@ -75,6 +77,22 @@ h1 {
 .camera-stage {
   margin: 2rem 0 1.25rem;
 }
+
+.mission-grid { display: grid; gap: 0.75rem; margin: 1.5rem 0 0.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.mission-card { display: grid; gap: 0.4rem; border-radius: 0.9rem; text-align: left; }
+.mission-card span, .mission-card small { font-weight: 500; }
+.mission-hud { display: grid; gap: 0.7rem; margin-top: 1rem; grid-template-columns: repeat(3, 1fr); }
+.mission-hud div { display: grid; gap: 0.2rem; padding: 0.8rem; border: 1px solid #314158; border-radius: 0.8rem; background: #101827; }
+.mission-hud span { color: #b9c5d6; font-size: 0.75rem; text-transform: uppercase; }
+.mission-hud strong { overflow-wrap: anywhere; font-size: 1.15rem; }
+.mission-prompt { color: #d6f36b; line-height: 1.5; }
+.mission-result { margin-top: 1rem; padding: 1.5rem; border: 1px solid #d6f36b99; border-radius: 1rem; background: #202b1c; }
+.mission-result h2 { margin: 0; }
+.result-message { display: block; margin: 1rem 0; color: #d6f36b; font-size: clamp(2rem, 8vw, 4rem); letter-spacing: 0.2em; }
+.mission-result dl { display: grid; gap: 0.6rem; margin: 0; grid-template-columns: repeat(4, 1fr); }
+.mission-result dl div { padding: 0.7rem; border-radius: 0.6rem; background: #101827; }
+.mission-result dt { color: #b9c5d6; font-size: 0.75rem; }
+.mission-result dd { margin: 0.2rem 0 0; font-weight: 800; }
 
 .camera-copy h2,
 .camera-copy p,
@@ -195,4 +213,6 @@ h1 {
   .camera-frame {
     min-height: 13rem;
   }
+
+  .mission-hud, .mission-result dl { grid-template-columns: 1fr 1fr; }
 }

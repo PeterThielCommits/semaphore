@@ -10,13 +10,16 @@ interface TargetPoseOverlayProps {
   frameRef: React.MutableRefObject<PoseFrame | null>
   videoRef: React.RefObject<HTMLVideoElement | null>
   attempt: LiveAttemptState | null
+  targets?: readonly LiveAttemptState[]
 }
 
-export function TargetPoseOverlay({ frameRef, videoRef, attempt }: TargetPoseOverlayProps) {
+export function TargetPoseOverlay({ frameRef, videoRef, attempt, targets }: TargetPoseOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const attemptRef = useRef(attempt)
+  const targetsRef = useRef(targets)
 
   useEffect(() => { attemptRef.current = attempt }, [attempt])
+  useEffect(() => { targetsRef.current = targets }, [targets])
 
   useEffect(() => {
     let animationFrame = 0
@@ -24,7 +27,7 @@ export function TargetPoseOverlay({ frameRef, videoRef, attempt }: TargetPoseOve
       const canvas = canvasRef.current
       const video = videoRef.current
       const frame = frameRef.current
-      const current = attemptRef.current
+      const currentTargets = targetsRef.current ?? (attemptRef.current ? [attemptRef.current] : [])
       if (canvas && video) {
         const rect = video.getBoundingClientRect()
         const dpr = window.devicePixelRatio || 1
@@ -36,42 +39,44 @@ export function TargetPoseOverlay({ frameRef, videoRef, attempt }: TargetPoseOve
         }
         const context = canvas.getContext('2d')
         const landmarks = frame?.landmarks
-        if (context && landmarks && current) {
+        if (context && landmarks && currentTargets.length > 0) {
           context.clearRect(0, 0, width, height)
-          const shoulderIndex = current.target.side === 'left' ? POSE_LANDMARK.leftShoulder : POSE_LANDMARK.rightShoulder
-          const shoulder = landmarks[shoulderIndex]
-          if (shoulder) {
-            const anchor = toRecognitionSpace(shoulder)
-            const length = Math.max(30, Math.min(width, height) * 0.27)
-            const targetRadians = current.target.angleDeg * Math.PI / 180
-            const target = { x: anchor.x + Math.sin(targetRadians) * length / width, y: anchor.y - Math.cos(targetRadians) * length / height }
-            const measured = currentArmAngle(landmarks, current.target.side)
-            const delta = signedAngleDiff(measured, current.target.angleDeg)
-            const showDelta = Number.isFinite(measured)
-            context.lineWidth = 4 * dpr
-            context.setLineDash([10 * dpr, 8 * dpr])
-            context.strokeStyle = current.locked ? '#d6f36b' : current.error ? '#ffb86b' : '#a4d8ff'
-            context.beginPath()
-            context.moveTo(anchor.x * width, anchor.y * height)
-            context.lineTo(target.x * width, target.y * height)
-            context.stroke()
-            if (Number.isFinite(measured)) {
-              const measuredRadians = measured * Math.PI / 180
-              const measuredPoint = { x: anchor.x + Math.sin(measuredRadians) * length / width, y: anchor.y - Math.cos(measuredRadians) * length / height }
-              context.setLineDash([])
-              context.strokeStyle = current.error ? '#ffb86b' : '#d6f36b'
+          for (const current of currentTargets) {
+            const shoulderIndex = current.target.side === 'left' ? POSE_LANDMARK.leftShoulder : POSE_LANDMARK.rightShoulder
+            const shoulder = landmarks[shoulderIndex]
+            if (shoulder) {
+              const anchor = toRecognitionSpace(shoulder)
+              const length = Math.max(30, Math.min(width, height) * 0.27)
+              const targetRadians = current.target.angleDeg * Math.PI / 180
+              const target = { x: anchor.x + Math.sin(targetRadians) * length / width, y: anchor.y - Math.cos(targetRadians) * length / height }
+              const measured = currentArmAngle(landmarks, current.target.side)
+              const delta = signedAngleDiff(measured, current.target.angleDeg)
+              const showDelta = Number.isFinite(measured)
+              context.lineWidth = 4 * dpr
+              context.setLineDash([10 * dpr, 8 * dpr])
+              context.strokeStyle = current.locked ? '#d6f36b' : current.error ? '#ffb86b' : '#a4d8ff'
               context.beginPath()
               context.moveTo(anchor.x * width, anchor.y * height)
-              context.lineTo(measuredPoint.x * width, measuredPoint.y * height)
+              context.lineTo(target.x * width, target.y * height)
               context.stroke()
+              if (Number.isFinite(measured)) {
+                const measuredRadians = measured * Math.PI / 180
+                const measuredPoint = { x: anchor.x + Math.sin(measuredRadians) * length / width, y: anchor.y - Math.cos(measuredRadians) * length / height }
+                context.setLineDash([])
+                context.strokeStyle = current.error ? '#ffb86b' : '#d6f36b'
+                context.beginPath()
+                context.moveTo(anchor.x * width, anchor.y * height)
+                context.lineTo(measuredPoint.x * width, measuredPoint.y * height)
+                context.stroke()
+              }
+              context.setLineDash([])
+              context.beginPath()
+              context.arc(target.x * width, target.y * height, 8 * dpr, 0, Math.PI * 2)
+              context.stroke()
+              context.font = `${Math.max(11, 12 * dpr)}px ui-monospace, monospace`
+              context.fillStyle = context.strokeStyle
+              if (showDelta) context.fillText(`${Math.round(Math.abs(delta))}°`, target.x * width + 12 * dpr, target.y * height)
             }
-            context.setLineDash([])
-            context.beginPath()
-            context.arc(target.x * width, target.y * height, 8 * dpr, 0, Math.PI * 2)
-            context.stroke()
-            context.font = `${Math.max(11, 12 * dpr)}px ui-monospace, monospace`
-            context.fillStyle = context.strokeStyle
-            if (showDelta) context.fillText(`${Math.round(Math.abs(delta))}°`, target.x * width + 12 * dpr, target.y * height)
           }
         } else if (context) {
           context.clearRect(0, 0, width, height)
