@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { CameraStage } from '../components/CameraStage'
+import { strings } from '../i18n/strings'
 
-type View = 'welcome' | 'status'
+type View = 'welcome' | 'camera'
 
 function App() {
   const [view, setView] = useState<View>('welcome')
@@ -8,22 +10,20 @@ function App() {
   return (
     <main className="app-shell">
       <section className="panel" aria-labelledby="app-title">
-        <p className="eyebrow">SEMAPHORE</p>
-        <h1 id="app-title">Your body is the keyboard.</h1>
+        <p className="eyebrow">{strings.app.eyebrow}</p>
+        <h1 id="app-title">{strings.app.title}</h1>
         {view === 'welcome' ? (
           <>
-            <p className="lede">
-              A camera-first interaction experiment is taking shape here.
-            </p>
-            <button type="button" onClick={() => setView('status')}>
-              Check project status
+            <p className="lede">{strings.app.intro}</p>
+            <button type="button" onClick={() => setView('camera')}>
+              {strings.app.startCamera}
             </button>
           </>
         ) : (
           <>
-            <p className="lede">Project foundation ready. Camera setup arrives in S1.</p>
+            <CameraStage />
             <button type="button" onClick={() => setView('welcome')}>
-              Back
+              {strings.app.back}
             </button>
           </>
         )}

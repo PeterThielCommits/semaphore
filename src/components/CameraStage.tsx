@@ -1,0 +1,61 @@
+import { useEffect, useRef } from 'react'
+import { useCamera, type CameraStatus } from '../hooks/useCamera'
+import { strings } from '../i18n/strings'
+
+const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
+
+export function CameraStage() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const { status, stream, retry } = useCamera()
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) {
+      return
+    }
+
+    video.srcObject = stream
+
+    return () => {
+      video.srcObject = null
+    }
+  }, [stream])
+
+  const canRetry = retryableStatuses.includes(status)
+
+  return (
+    <section className="camera-stage" aria-labelledby="camera-title">
+      <div className="camera-copy">
+        <h2 id="camera-title">{strings.camera.title}</h2>
+        <p>{strings.camera.privacy}</p>
+      </div>
+
+      <div className="camera-frame">
+        <video
+          ref={videoRef}
+          className="camera-preview"
+          playsInline
+          muted
+          autoPlay
+          aria-label={strings.camera.title}
+        />
+        {status !== 'ready' && (
+          <div className="camera-state" role="status" aria-live="polite">
+            <p>{strings.camera.states[status]}</p>
+            {canRetry && (
+              <button type="button" onClick={() => void retry()}>
+                {strings.camera.retry}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {status === 'ready' && (
+        <p className="camera-status" role="status">
+          {strings.camera.states.ready}
+        </p>
+      )}
+    </section>
+  )
+}

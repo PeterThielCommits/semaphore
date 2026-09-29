@@ -40,7 +40,7 @@ button:focus-visible {
 }
 
 .panel {
-  width: min(100%, 38rem);
+  width: min(100%, 56rem);
   padding: clamp(2rem, 8vw, 5rem);
   border: 1px solid #314158;
   border-radius: 1.5rem;
@@ -70,4 +70,65 @@ h1 {
   color: #b9c5d6;
   font-size: 1.05rem;
   line-height: 1.6;
+}
+
+.camera-stage {
+  margin: 2rem 0 1.25rem;
+}
+
+.camera-copy h2,
+.camera-copy p,
+.camera-status {
+  margin: 0;
+}
+
+.camera-copy p,
+.camera-status {
+  margin-top: 0.5rem;
+  color: #b9c5d6;
+  line-height: 1.5;
+}
+
+.camera-frame {
+  position: relative;
+  display: grid;
+  min-height: 18rem;
+  margin-top: 1rem;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #314158;
+  border-radius: 1rem;
+  background: #080d16;
+}
+
+.camera-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-state {
+  position: absolute;
+  display: grid;
+  max-width: 32rem;
+  padding: 2rem;
+  place-items: center;
+  text-align: center;
+}
+
+.camera-state p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: 1.5rem;
+  }
+
+  .camera-frame {
+    min-height: 13rem;
+  }
 }
