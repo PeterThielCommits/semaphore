@@ -105,6 +105,35 @@ h1 {
   background: #080d16;
 }
 
+.skeleton-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.debug-overlay {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.7rem;
+  border: 1px solid #d6f36b88;
+  border-radius: 0.6rem;
+  color: #d6f36b;
+  background: #080d16dd;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.7rem;
+}
+
+.debug-overlay button {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.7rem;
+}
+
 .camera-preview {
   display: block;
   width: 100%;

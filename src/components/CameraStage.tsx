@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useCamera, type CameraStatus } from '../hooks/useCamera'
 import { usePoseTracking } from '../hooks/usePoseTracking'
 import { strings } from '../i18n/strings'
+import { SkeletonOverlay } from './SkeletonOverlay'
+import { DebugOverlay } from './DebugOverlay'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 
@@ -41,6 +43,8 @@ export function CameraStage() {
           autoPlay
           aria-label={strings.camera.title}
         />
+        <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
+        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
             <p>{strings.camera.states[status]}</p>

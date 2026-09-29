@@ -1,11 +1,14 @@
 # MEASUREMENTS (только реальные замеры; ничего не выдумывать)
 Оборудование: <ноутбук, камера, высота камеры, освещение>
 ## M1 Видимость (S2B)   дистанция 1.5 м / 2.0 м; позы: руки горизонтально / обе подняты
-<точка: % кадров с visibility ≥ minVisibility>
+Инструмент: `?debug=1` → `Record visibility 10s`; результаты recorder выводятся в DevTools.
+Результат: PENDING — требуется ручной camera test (оборудование и дистанция не зафиксированы).
 ## M2 Дрожание углов (S3B)   4 позы × 10 с
 <поза: рука L/R: raw range, smoothed range, std>
 ## M3 FPS (S2B)
-<delegate, model, медианный FPS>
+Инструмент: `?debug=1` → поле `fps`, delegate и model status.
+Результат: PENDING — требуется ручной camera test.
 ## M4 Зеркало и left/right (S2B)
-<какой landmark движется при поднятии физически левой руки; как подписано в UI>
+Процедура: поднять физически левую руку и сверить landmark 15 (`leftWrist`) в recognition space; UI mirror не меняет semantic left/right.
+Результат: кодовая конвенция проверена unit-тестом; физическая проверка landmark требует ручного camera test.
 ## FPS до/после анимаций (S6C)
