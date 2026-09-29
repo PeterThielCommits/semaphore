@@ -1,0 +1,4 @@
+agent-manager.json
+*.task
+*.onnx
+*.wasm

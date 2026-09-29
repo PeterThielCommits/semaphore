@@ -1,0 +1,96 @@
+# MASTER_INDEX — раздел → строки в docs/MASTER_PROMPT.md
+
+Читай ТОЛЬКО нужные диапазоны (например: sed -n 'A,Bp' docs/MASTER_PROMPT.md). Сгенерировано автоматически по файлу V2; после любой правки MASTER_PROMPT.md пересобери индекс.
+
+## Разделы (§N: строки A–B)
+- §0. SESSION-MODE NOTICE  [ДОБАВЛЕНО В V2 — ничего из оригинала не удалено и не изменено]: 11–24
+- §1. SOURCE OF TRUTH / КОНТЕКСТ ХАКАТОНА: 25–80
+- §2. ВЫБРАННАЯ КОНЦЕПЦИЯ: SEMAPHORE: 81–110
+- §3. ЦЕЛЕВОЙ DEMO-SCOPE: ПОЛНЫЙ, НО НЕ ПЕРЕГРУЖЕННЫЙ: 111–152
+- §4. CORE USER STORY: 153–179
+- §5. ЖЕСТЫ И DISTINCT ACTIONS: 180–211
+- §6. RECOGNITION ENGINE — САМАЯ ВАЖНАЯ ТЕХНИЧЕСКАЯ ЧАСТЬ: 212–293
+- §7. FEATURE EXTRACTION: 294–329
+- §8. ERROR MODE — 20 БАЛЛОВ: 330–383
+- §9. ADAPTIVE / HUMAN-FRIENDLY BEHAVIOR: 384–400
+- §10. CALIBRATION: 401–432
+- §11. UI / UX / VISUAL DIRECTION: 433–512
+- §12. MICROINTERACTIONS / SOUND: 513–538
+- §13. SCORE / PROGRESS / BONUS IMPLEMENTATION: 539–576
+- §14. RESPONSIVENESS: 577–590
+- §15. DEBUG / TECHNICAL DEMO OVERLAY: 591–614
+- §16. ARCHITECTURE: 615–700
+- §17. DATA FLOW: 701–721
+- §18. STATE MACHINE DETAILS: 722–760
+- §19. ERROR ANALYZER IMPLEMENTATION STRATEGY: 761–805
+- §20. TARGET POSE VISUALIZATION: 806–830
+- §21. MISSION DESIGN: 831–859
+- §22. QUICK PRACTICE / ANGLE LAB FALLBACK: 860–892
+- §23. PERFORMANCE / RELIABILITY: 893–923
+- §24. SECURITY / PRIVACY / TRUST: 924–933
+- §25. TESTING REQUIREMENTS: 934–980
+- §26. MIRRORING / LEFT-RIGHT RULE: 981–998
+- §27. GIT / HACKATHON COMPLIANCE: 999–1041
+- §28. DEPLOYMENT: 1042–1061
+- §29. DEMO / JURY-FIRST DESIGN: 1062–1087
+- §30. JURY QUESTIONS THE PRODUCT MUST SURVIVE: 1088–1121
+- §31. ANTI-OVERENGINEERING RULES: 1122–1169
+- §32. “NO FAKE FUNCTIONALITY” RULE: 1170–1182
+- §33. ERROR MODE ACCEPTANCE TESTS: 1183–1214
+- §34. VISUAL FEEDBACK REQUIREMENTS: 1215–1240
+- §35. ACCESSIBILITY / USABILITY: 1241–1255
+- §36. IMPLEMENTATION WORKFLOW FOR KILO CODE: 1256–1360
+- §37. KILO CODE EFFICIENCY / TOKEN CONTROL: 1361–1389
+- §38. ENGINEERING QUALITY BAR: 1390–1413
+- §39. FINAL JURY AUDIT — MUST RUN BEFORE “DONE”: 1414–1470
+- §40. RED-TEAM BEFORE FINAL BUILD: 1471–1492
+- §41. WHAT TO PRIORITIZE IN DEMO STORY: 1493–1512
+- §42. FINAL DELIVERABLES: 1513–1535
+- §43. FINAL OPERATING INSTRUCTION: 1536–1572
+- §44. НАЗНАЧЕНИЕ PART II И ПРАВИЛА ПРИОРИТЕТА: 1573–1586
+- §45. ЭКОНОМИКА КОНТЕКСТА (почему сессии, а не один длинный чат): 1587–1599
+- §46. СЛОИ КОНТЕКСТА И ФАЙЛЫ В РЕПОЗИТОРИИ: 1600–1623
+- §47. SESSION PROTOCOL: 1624–1658
+- §48. STATE.md — ШАБЛОН (перезаписывай, не наращивай; ≤ 60 строк): 1659–1676
+- §49. КАРТА ФАЗ → СЕССИИ: 1677–1710
+- §50. MODE / THINKING EFFORT / МОДЕЛЬ ПО СЕССИЯМ: 1711–1725
+- §51. СТАРТОВЫЕ ПОРОГИ (THRESHOLDS TABLE) — ГИПОТЕЗЫ ДО ЗАМЕРОВ: 1726–1757
+- §52. УТОЧНЕНИЯ ПО РЕЗУЛЬТАТАМ RED-TEAM (АДДИТИВНЫЕ): 1758–1778
+- §53. MEASUREMENT PROTOCOL, GO/NO-GO И DEGRADE LADDER: 1779–1803
+- §54. КАРТОЧКИ СЕССИЙ — ФУНДАМЕНТ (S0, S1, S2A, S2B): 1804–1879
+- §55. КАРТОЧКИ СЕССИЙ — ДВИЖОК РАСПОЗНАВАНИЯ И ERROR MODE (S3A, S3B, S4A, S4B): 1880–1952
+- §56. КАРТОЧКИ СЕССИЙ — ИГРОВОЙ ЦИКЛ (S5A, S5B, S5C, S5D): 1953–2017
+- §57. КАРТОЧКИ СЕССИЙ — UX, ОЧКИ, БОНУСЫ (S6A, S6B, S6C, S7A, S7B, S7C): 2018–2094
+- §58. КАРТОЧКИ СЕССИЙ — QA (S8A, S8B, S8C): 2095–2130
+- §59. КАРТОЧКИ СЕССИЙ — ДЕПЛОЙ И ФИНАЛ (S9A, S9B, S10): 2131–2171
+- §60. ВРЕМЕННОЙ ПЛАН И СЖАТИЕ ПОД ДЕДЛАЙН: 2172–2195
+- §61. USER-ACTION CHECKLIST (что агент не сделает за тебя): 2196–2220
+- §62. TOKEN SAVERS И SESSION HYGIENE: 2221–2246
+- §63. GIT-ПЛАН ПО СЕССИЯМ: 2247–2257
+- §64. PART II — FINAL OPERATING INSTRUCTION (СЕССИОННЫЙ РЕЖИМ): 2258–2269
+
+## Карточки сессий (ID: начало карточки → конец)
+- SESSION S0 — Repo + docs + scaffold: 1810–1827
+- SESSION S1 — Camera + foundation: 1828–1844
+- SESSION S2A — Pose model + tracking loop: 1845–1861
+- SESSION S2B — Skeleton + mirror layer + debug + замеры M1/M3/M4: 1862–1879
+- SESSION S3A — Pure geometry + normalization + features: 1884–1900
+- SESSION S3B — Sectors + smoothing + hysteresis + hold + замер M2: 1901–1918
+- SESSION S4A — Error Analyzer (чистая логика): 1919–1936
+- SESSION S4B — Ghost overlay + hint UI + error sandbox: 1937–1952
+- SESSION S5A — Решение по алфавиту + mission data: 1957–1972
+- SESSION S5B — State machine + service gestures: 1973–1988
+- SESSION S5C — Session engine + сквозной сырой цикл: 1989–2004
+- SESSION S5D — Ранний деплой + smoke test: 2005–2017
+- SESSION S6A — Landing + calibration + tutorial: 2022–2037
+- SESSION S6B — Mission HUD + layout: 2038–2049
+- SESSION S6C — Result screen + theme + motion: 2050–2060
+- SESSION S7A — Scoring + streak + localStorage: 2061–2072
+- SESSION S7B — WebAudio + visual FX + mute: 2073–2083
+- SESSION S7C — OPTIONAL: Quick Practice; phone только если проверен: 2084–2094
+- SESSION S8A — Автоматический QA + недостающие тесты: 2099–2108
+- SESSION S8B — Ручная матрица камеры + тюнинг порогов: 2109–2120
+- SESSION S8C — Red-team + jury audit fixes: 2121–2130
+- SESSION S9A — Production deploy + smoke на реальном URL: 2135–2145
+- SESSION S9B — README: 2146–2155
+- SESSION S10 — Final lock + репетиция демо: 2156–2171
