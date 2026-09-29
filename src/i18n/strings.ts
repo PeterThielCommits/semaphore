@@ -5,6 +5,7 @@ export const strings = {
     eyebrow: 'SEMAPHORE',
     title: 'Your body is the keyboard.',
     intro: 'Use your camera to turn body movement into input. Video stays on this device.',
+    alphabetNotice: 'Directional Demo Alphabet · 6 camera-ready pairs · not a full historical table',
     startCamera: 'Start camera',
     back: 'Back',
   },

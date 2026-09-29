@@ -15,6 +15,7 @@ function App() {
         {view === 'welcome' ? (
           <>
             <p className="lede">{strings.app.intro}</p>
+            <p className="eyebrow">{strings.app.alphabetNotice}</p>
             <button type="button" onClick={() => setView('camera')}>
               {strings.app.startCamera}
             </button>
