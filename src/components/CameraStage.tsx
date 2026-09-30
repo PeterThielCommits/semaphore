@@ -14,6 +14,7 @@ import { CalibrationPanel } from './CalibrationPanel'
 import { MissionHUD, TargetHUD } from './MissionHUD'
 import { StatusPill } from './StatusPill'
 import { ResultPanel } from './ResultPanel'
+import { soundEngine } from '../audio/soundEngine'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 const targets = {
@@ -61,6 +62,29 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
     if (calibrationOnly && sectors.calibration.ready) onCalibrationReady?.()
   }, [calibrationOnly, onCalibrationReady, sectors.calibration.ready])
 
+  const previousStatusRef = useRef(status)
+  const previousPhaseRef = useRef(missionState.recognition.phase)
+  const previousErrorRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (status === 'ready' && previousStatusRef.current !== 'ready') soundEngine.play('camera-ready')
+    previousStatusRef.current = status
+  }, [status])
+
+  useEffect(() => {
+    const previousPhase = previousPhaseRef.current
+    const phase = missionState.recognition.phase
+    if (phase === 'CANDIDATE' && previousPhase !== 'CANDIDATE') soundEngine.play('candidate')
+    if (phase === 'SUCCESS' && previousPhase !== 'SUCCESS') soundEngine.play('success')
+    if (complete && previousPhase !== 'COMPLETE') soundEngine.play('send')
+    previousPhaseRef.current = complete ? 'COMPLETE' : phase
+  }, [complete, missionState.recognition.phase])
+
+  useEffect(() => {
+    const code = missionState.hint.visible ? missionState.hint.error?.code ?? null : null
+    if (code && code !== previousErrorRef.current) soundEngine.play('error')
+    previousErrorRef.current = code
+  }, [missionState.hint.error?.code, missionState.hint.visible])
+
   const canRetry = retryableStatuses.includes(status)
 
   return (
@@ -72,7 +96,7 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
           <h2 id="camera-title">{strings.camera.title}</h2>
           <p>{strings.camera.privacy}</p>
         </div>
-        <div className="camera-frame">
+        <div className={`camera-frame camera-frame--${missionState.recognition.phase.toLowerCase()}${missionState.hint.visible ? ' camera-frame--error' : ''}`}>
         <video
           ref={videoRef}
           className="camera-preview"

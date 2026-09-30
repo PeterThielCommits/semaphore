@@ -11,6 +11,10 @@ export const strings = {
     startMission: 'Start mission',
     back: 'Back',
   },
+  audio: {
+    mute: 'Mute sound',
+    unmute: 'Unmute sound',
+  },
   mission: {
     selectTitle: 'Choose a signal mission',
     target: 'Target',

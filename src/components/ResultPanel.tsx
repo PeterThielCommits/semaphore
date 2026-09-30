@@ -4,6 +4,7 @@ import type { MissionSession } from '../game/sessionEngine'
 import { sessionElapsedMs } from '../game/sessionEngine'
 import { scoreSession } from '../game/scoring'
 import { loadProgress, recordProgress, type ProgressStats } from '../game/persistence'
+import { soundEngine } from '../audio/soundEngine'
 
 interface ResultPanelProps {
   session: MissionSession
@@ -21,6 +22,7 @@ export function ResultPanel({ session, onNewMission }: ResultPanelProps) {
     const result = recordProgress(progress, session, score)
     setProgress(result.progress)
     setIsNewBest(result.isNewBest)
+    soundEngine.play('result')
   // The result panel mounts once per completed session; session identity is the persistence boundary.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session])

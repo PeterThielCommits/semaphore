@@ -1,6 +1,7 @@
 import type { MissionSession } from '../game/sessionEngine'
 import type { RecognitionState } from '../recognition/stateMachine'
 import { strings } from '../i18n/strings'
+import { AudioToggle } from './AudioToggle'
 
 interface MissionHUDProps {
   session: MissionSession
@@ -25,6 +26,7 @@ export function MissionHUD({ session, recognition }: MissionHUDProps) {
         <span>ACTIONS <strong>{session.attempts}</strong></span>
         <span>ERRORS <strong>{session.errors}</strong></span>
         <span>STATE <strong>{recognition.phase}</strong></span>
+        <AudioToggle />
       </div>
     </header>
   )

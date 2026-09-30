@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CameraStage } from '../components/CameraStage'
 import { strings } from '../i18n/strings'
 import { MISSION_DATA, type MissionData } from '../game/missionData'
+import { soundEngine } from '../audio/soundEngine'
 
 type View = 'welcome' | 'calibration' | 'tutorial' | 'missions' | 'camera'
 
@@ -10,11 +11,7 @@ function App() {
   const [mission, setMission] = useState<MissionData>(MISSION_DATA[0])
 
   const startMission = () => {
-    const AudioContextConstructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (AudioContextConstructor) {
-      const context = new AudioContextConstructor()
-      void context.resume().finally(() => context.close())
-    }
+    void soundEngine.resume()
     setView('calibration')
   }
 
