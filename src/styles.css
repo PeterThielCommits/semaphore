@@ -10,13 +10,21 @@
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: hidden;
+  background: #080d16;
 }
 
 button {
+  min-height: 2.75rem;
   border: 0;
   border-radius: 999px;
   padding: 0.8rem 1.2rem;
@@ -25,6 +33,7 @@ button {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:focus-visible {
@@ -38,10 +47,11 @@ button:focus-visible {
   display: grid;
   min-height: 100vh;
   place-items: center;
-  padding: 1.5rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
 }
 
 .panel {
+  min-width: 0;
   width: min(100%, 92rem);
   padding: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid #314158;
@@ -90,6 +100,7 @@ h1 {
 
 .camera-stage {
   display: grid;
+  min-width: 0;
   gap: 1rem;
   margin: 1rem 0 0;
 }
@@ -104,7 +115,7 @@ h1 {
 .score-hud { color: #b9c5d6; font-size: 0.65rem; letter-spacing: 0.08em; }
 .score-hud span { display: grid; gap: 0.15rem; }
 .score-hud strong { color: #f4f7fb; font-size: 0.85rem; }
-.camera-center { min-width: 0; }
+.camera-center, .camera-copy, .mission-lower-hud, .mission-feedback { min-width: 0; }
 .mission-lower-hud { display: grid; gap: 1rem; grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.3fr); }
 .mission-side-hud { padding: 1.1rem; border: 1px solid #314158; border-radius: 1rem; background: #172236; }
 .mission-side-hud .eyebrow { margin-bottom: 0.5rem; }
@@ -177,13 +188,16 @@ h1 {
 .camera-frame {
   position: relative;
   display: grid;
-  min-height: 18rem;
+  width: 100%;
+  min-height: 0;
   margin-top: 1rem;
   overflow: hidden;
+  aspect-ratio: 16 / 9;
   place-items: center;
-  border: 1px solid #314158;
+  border: 2px solid #526582;
   border-radius: 1rem;
   background: #080d16;
+  box-shadow: 0 0 0 1px #101827, 0 1rem 2.5rem #080d1688;
 }
 
 .skeleton-overlay {
@@ -252,15 +266,19 @@ h1 {
 .camera-preview {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
   transform: scaleX(-1);
 }
 
 .camera-state {
   position: absolute;
+  inset: 0;
   display: grid;
-  max-width: 32rem;
+  width: 100%;
+  max-width: none;
   padding: 2rem;
   place-items: center;
   text-align: center;
@@ -272,17 +290,68 @@ h1 {
 }
 
 @media (max-width: 40rem) {
+  .app-shell {
+    display: block;
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  }
+
   .panel {
-    padding: 1.5rem;
+    width: 100%;
+    padding: 0.85rem;
+    border-radius: 1rem;
+  }
+
+  .camera-stage {
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .camera-copy h2 {
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
+  }
+
+  .camera-copy p {
+    font-size: 0.88rem;
+    line-height: 1.35;
   }
 
   .camera-frame {
-    min-height: 13rem;
+    min-height: min(66svh, 34rem);
+    margin-top: 0.65rem;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.85rem;
   }
 
+  .mission-topbar { gap: 0.7rem; padding-bottom: 0.7rem; }
   .mission-topbar, .score-hud { align-items: flex-start; flex-wrap: wrap; }
+  .brand-lockup { min-width: 0; }
+  .brand-lockup > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-hud { gap: 0.45rem; margin-left: auto; font-size: 0.6rem; }
   .mission-progress { order: 3; width: 100%; }
-  .mission-lower-hud { grid-template-columns: 1fr; }
+  .mission-lower-hud { gap: 0.75rem; grid-template-columns: 1fr; }
+  .mission-side-hud, .mission-feedback .error-hint { padding: 0.8rem; }
+  .target-letter { font-size: clamp(4rem, 20vw, 6rem); }
+  .error-hint-reason, .error-hint-action { font-size: 0.98rem; }
+  .camera-status { font-size: 0.78rem; }
   .result-metrics { grid-template-columns: 1fr 1fr; }
   .result-sector-glow { right: -3rem; }
+}
+
+@media (max-width: 40rem) and (orientation: landscape) {
+  .camera-frame {
+    min-height: 0;
+    max-height: 58svh;
+    aspect-ratio: 16 / 9;
+  }
+
+  .camera-copy p { display: none; }
+  .camera-stage { gap: 0.5rem; }
+}
+
+@media (min-width: 41rem) {
+  .camera-frame { max-height: min(70svh, 52rem); }
+}
+
+@media (min-width: 64rem) {
+  .camera-frame { max-height: 62svh; }
 }

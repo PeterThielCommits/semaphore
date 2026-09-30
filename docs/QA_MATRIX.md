@@ -71,3 +71,13 @@ The executable checks cover the deterministic equivalents of wrong angle, bent e
 | Success clears correction | PASS | Existing `LiveAttemptTracker` and HintController tests pass; physical confirmation remains pending. |
 | Mobile readability / preview remains usable | CODE PASS | Compact responsive card and unchanged camera overlay; viewport/camera confirmation remains manual. |
 | Physical gesture matrix | PENDING | Requires real camera run for correct, wrong, incomplete, landmark loss, and recovery cases. |
+
+## Mobile camera UX hardening
+
+| Check | Status | Evidence |
+|---|---|---|
+| Large portrait camera frame | CODE PASS | `.camera-frame` uses a 4:3 portrait frame with `min(66svh, 34rem)` sizing instead of the former 13rem cap. |
+| Landscape / tablet / desktop frame | CODE PASS | Responsive 16:9 frame, viewport max-height caps, and no horizontal overflow rules are defined in `src/styles.css`. |
+| Preview and overlays preserve geometry | CODE PASS | Preview uses `object-fit: contain`; skeleton and target overlays size from the same video bounding rect. |
+| Touch and safe-area handling | CODE PASS | Buttons have a 44px-equivalent minimum height, touch-action optimization, and safe-area padding. |
+| Physical mobile camera matrix | PENDING | Requires real portrait/landscape phone browser checks; no device or browser claim is inferred from CSS-only validation. |
