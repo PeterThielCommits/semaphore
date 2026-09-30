@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { strings } from '../i18n/strings'
 import type { MissionSession } from '../game/sessionEngine'
 import { sessionElapsedMs } from '../game/sessionEngine'
+import { scoreSession } from '../game/scoring'
+import { loadProgress, recordProgress, type ProgressStats } from '../game/persistence'
 
 interface ResultPanelProps {
   session: MissionSession
@@ -10,7 +12,18 @@ interface ResultPanelProps {
 
 export function ResultPanel({ session, onNewMission }: ResultPanelProps) {
   const elapsedSeconds = sessionElapsedMs(session, session.completedAtMs ?? session.startedAtMs) / 1000
+  const score = scoreSession(session)
+  const [progress, setProgress] = useState<ProgressStats>(() => loadProgress())
+  const [isNewBest, setIsNewBest] = useState(false)
   const [display, setDisplay] = useState({ attempts: 0, errors: 0, corrections: 0, time: 0 })
+
+  useEffect(() => {
+    const result = recordProgress(progress, session, score)
+    setProgress(result.progress)
+    setIsNewBest(result.isNewBest)
+  // The result panel mounts once per completed session; session identity is the persistence boundary.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session])
 
   useEffect(() => {
     const startedAt = performance.now()
@@ -51,9 +64,9 @@ export function ResultPanel({ session, onNewMission }: ResultPanelProps) {
         <Metric label={strings.mission.errors} value={display.errors} />
         <Metric label={strings.mission.corrections} value={display.corrections} />
         <Metric label={strings.mission.time} value={`${display.time.toFixed(1)}s`} />
-        <Metric label={strings.mission.score} value="—" detail="Available in scoring phase" />
-        <Metric label={strings.mission.accuracy} value="—" detail="Available in scoring phase" />
-        <Metric label={strings.mission.bestStreak} value="—" detail="Available in scoring phase" />
+        <Metric label={strings.mission.score} value={score.score} detail={isNewBest ? strings.mission.newBest : undefined} />
+        <Metric label={strings.mission.accuracy} value={`${score.accuracy}%`} />
+        <Metric label={strings.mission.bestStreak} value={progress.bestStreak} />
       </dl>
       <button type="button" className="result-action" onClick={onNewMission}>{strings.mission.newMission}</button>
     </section>

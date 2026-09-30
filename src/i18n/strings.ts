@@ -28,6 +28,7 @@ export const strings = {
     score: 'Score',
     accuracy: 'Accuracy',
     bestStreak: 'Best streak',
+    newBest: 'NEW BEST',
     newMission: 'New mission',
     chooseAgain: 'Choose another mission',
   },
