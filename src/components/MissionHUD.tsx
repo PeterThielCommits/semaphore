@@ -35,17 +35,27 @@ interface TargetHUDProps {
   session: MissionSession
   holdProgress: number
   prompt: string
+  targets: readonly { side: 'left' | 'right'; angleDeg: number }[]
 }
 
-export function TargetHUD({ session, holdProgress, prompt }: TargetHUDProps) {
+export function TargetHUD({ session, holdProgress, prompt, targets }: TargetHUDProps) {
   const target = session.mission.symbols[session.targetIndex] ?? 'ОТПРАВКА'
+  const nextTarget = session.mission.symbols[session.targetIndex + 1]
   return (
     <aside className="mission-side-hud" aria-label={strings.mission.currentTarget}>
       <p className="eyebrow">{strings.mission.nextSignal}</p>
       <div className="target-letter" aria-label={strings.mission.targetLabel(target)}>{target}</div>
-      <p className="mission-prompt">{prompt}</p>
+      <div className="action-guide">
+        <span className="action-guide-label">{strings.mission.actionLabel}</span>
+        <p className="mission-prompt">{prompt}</p>
+        <span className="action-guide-label">{strings.mission.howToLabel}</span>
+        <p className="action-guide-detail">
+          {targets.map((item) => `${item.side === 'left' ? 'Левая' : 'Правая'} рука: ${Math.round(item.angleDeg)}°`).join(' · ')}. {strings.mission.howTo}
+        </p>
+      </div>
       <div className="message-line"><span>{strings.mission.transmission}</span><strong>{session.message || strings.mission.emptyMessage}</strong></div>
       {holdProgress > 0 && <div className="hold-bar" aria-label={strings.attempt.holdProgress}><span style={{ width: `${holdProgress * 100}%` }} /></div>}
+      {nextTarget && <p className="side-tip">{strings.mission.nextAction(nextTarget)}</p>}
       <p className="side-tip">{strings.mission.deletePrompt}</p>
     </aside>
   )

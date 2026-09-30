@@ -81,3 +81,14 @@ The executable checks cover the deterministic equivalents of wrong angle, bent e
 | Preview and overlays preserve geometry | CODE PASS | Preview uses `object-fit: contain`; skeleton and target overlays size from the same video bounding rect. |
 | Touch and safe-area handling | CODE PASS | Buttons have a 44px-equivalent minimum height, touch-action optimization, and safe-area padding. |
 | Physical mobile camera matrix | PENDING | Requires real portrait/landscape phone browser checks; no device or browser claim is inferred from CSS-only validation. |
+
+## Post-calibration action UX
+
+| Check | Status | Evidence |
+|---|---|---|
+| Calibration leads to a clear first action | CODE PASS | Existing calibration transition enters tutorial, then mission/practice; mission HUD now labels current action and how to perform it. |
+| Game instruction and visible action result | CODE PASS | `TargetHUD` derives current/next symbols from `MissionSession`; `ErrorHint` confirms the accepted symbol only when the real recognition phase is `SUCCESS`. |
+| Movement/practice instruction and success | CODE PASS | Quick Practice uses existing `LiveAttemptState`; its instruction and green confirmation are driven by `locked`, with no invented counter. |
+| Correct This remains distinct | CODE PASS | Existing `HintController`/`ErrorHint` reason → action → retry hierarchy remains active and is not rendered as success. |
+| Success transition animation | CODE PASS | `.error-hint--locked` uses a one-shot enter animation on the mounted success block; reduced-motion global rule remains active. |
+| Physical game, movement, mobile and console regression | PENDING | Requires real camera/device run; automated gates cannot infer webcam behavior. |

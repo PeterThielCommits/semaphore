@@ -49,6 +49,7 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
     action: missionState.error ? 'CORRECT_THIS' as const : missionState.holdProgress > 0 ? 'HOLD' as const : 'SEARCHING' as const,
     lastTimestamp: missionState.sectors?.timestamp ?? 0,
   }))
+  const currentSymbol = missionState.session.mission.symbols[missionState.session.targetIndex] ?? 'ОТПРАВКА'
 
   useEffect(() => {
     const video = videoRef.current
@@ -163,6 +164,7 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
             session={missionState.session}
             holdProgress={missionState.holdProgress}
             prompt={missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
+            targets={missionState.targets}
           />
         )}
         <div className="mission-feedback">
@@ -171,6 +173,8 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
             action={practice ? activeAttempt?.action ?? 'SEARCHING' : missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
             holdProgress={practice ? activeAttempt?.holdProgress ?? 0 : missionState.holdProgress}
             locked={practice ? activeAttempt?.locked ?? false : missionState.recognition.phase === 'SUCCESS'}
+            successDetail={practice ? 'Направление удержано. Можно перейти к следующему.' : strings.mission.accepted(currentSymbol)}
+            instruction={practice ? strings.practice.target(target.angleDeg) : strings.mission.activePrompt}
           />
         </div>
       </div>}

@@ -1,11 +1,11 @@
 # STATE
-LAST_DONE: Mobile camera UX hardening — large responsive camera frame, safe-area spacing, touch targets, portrait/landscape layout; automated gates pass
-CURRENT_PHASE: Mobile camera UX hardening complete in code — physical camera matrix and official submission checklist remain user actions
-NEXT: User: run the camera/demo rehearsal, reread official submission rules, complete the form, then optionally tag submission
+LAST_DONE: Post-calibration action UX — current action/how-to/next guidance, contextual green success for game and Quick Practice, correction separation; automated gates pass
+CURRENT_PHASE: Post-calibration action UX complete in code — physical camera/device regression and official submission checklist remain user actions
+NEXT: User: run game and Quick Practice camera rehearsal on mobile/desktop, then complete the official submission checklist
 GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[~] S8C[~] S9A[x] S9B[x] S10[~]
 STACK: react/ts/vite; browser getUserMedia + self-hosted @mediapipe/tasks-vision Pose Landmarker Lite; VIDEO mode; GPU with CPU fallback; local model/WASM assets
 CONVENTION: preview is mirrored by CSS; toRecognitionSpace is the only x transform (x →1-x); recognition space =0°=UP, clockwise; semantic leftWrist is landmark15
-WHAT_CHANGED: S10 removed unconditional pose delegate console logs, added docs/DEMO_SCRIPT.md with 60-second and 3-minute rehearsals, hardened calibration with measured low-light guidance, wrap-safe jitter tolerance, stable hold refs across brightness updates, explicit elbow/error debug metrics, and clearer start instructions; localization translated all visible UI copy to Russian without recognition changes; Error Mode now separates short reason/action/retry copy and shows a measured direction marker
+WHAT_CHANGED: S10 removed unconditional pose delegate console logs, added docs/DEMO_SCRIPT.md with 60-second and 3-minute rehearsals, hardened calibration with measured low-light guidance, wrap-safe jitter tolerance, stable hold refs across brightness updates, explicit elbow/error debug metrics, and clearer start instructions; localization translated all visible UI copy to Russian without recognition changes; Error Mode now separates short reason/action/retry copy and shows a measured direction marker; post-calibration HUD presents current action, measured arm targets, how-to guidance, next symbol, and contextual green success for real SUCCESS/locked transitions
 TESTS: npm run typecheck ✓; npm test ✓ (156 tests / 26 files); npm run build ✓; mobile CSS diff check ✓; physical camera, mobile viewport, and second-device checks remain manual.
 GATE_STATUS: Mobile camera UX code gate PASS — responsive frame, overlay sizing, touch/safe-area CSS, and automated build gates pass; camera actions, live Error Mode correction, full mission, mobile viewport, second-device checks, and official submission form remain manual
 ALPHABET: Directional Demo Alphabet (A–F), verified:false until camera measurements; ordered pairs: yes; perspective: signalperson anatomical left/right

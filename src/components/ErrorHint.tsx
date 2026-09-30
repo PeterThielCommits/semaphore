@@ -7,13 +7,15 @@ interface ErrorHintProps {
   action: LiveAttemptState['action']
   holdProgress: number
   locked: boolean
+  successDetail?: string
+  instruction?: string
 }
 
-export function ErrorHint({ hint, action, holdProgress, locked }: ErrorHintProps) {
+export function ErrorHint({ hint, action, holdProgress, locked, successDetail, instruction }: ErrorHintProps) {
   if (locked) {
     return <aside className="error-hint error-hint--locked" role="status" aria-live="polite">
       <span className="error-hint-icon" aria-hidden="true">✓</span>
-      <div><strong>{strings.attempt.locked}</strong><p>{strings.attempt.lockedDetail}</p></div>
+      <div><strong>{strings.attempt.locked}</strong><p>{successDetail ?? strings.attempt.lockedDetail}</p></div>
     </aside>
   }
 
@@ -24,7 +26,7 @@ export function ErrorHint({ hint, action, holdProgress, locked }: ErrorHintProps
       <span className="error-hint-icon" aria-hidden="true">{error ? direction ?? '!' : '↗'}</span>
       <div>
         <strong>{error ? strings.attempt.reasonLabel : strings.attempt.actions[action]}</strong>
-        <p className="error-hint-reason">{error ? error.message : strings.attempt.ready}</p>
+        <p className="error-hint-reason">{error ? error.message : instruction ?? strings.attempt.ready}</p>
         {error && <><span className="error-hint-label">{strings.attempt.actionLabel}</span><p className="error-hint-action">{error.correctiveAction}</p><span className="error-hint-retry">{strings.attempt.retry}</span></>}
         {!error && holdProgress > 0 && <progress max={1} value={holdProgress} aria-label={strings.attempt.holdProgress} />}
       </div>
