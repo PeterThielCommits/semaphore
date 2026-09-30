@@ -1,13 +1,13 @@
 # STATE
-LAST_DONE: S9A — production smoke test passed at https://semaphore-green.vercel.app
-CURRENT_PHASE: S9A complete — production URL and non-development-device smoke gate verified
-NEXT: S9B — README
-GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[~] S8C[~] S9A[x] S9B[ ] S10[ ]
+LAST_DONE: S9B — README completed with traceable implementation and limitation notes
+CURRENT_PHASE: S9B complete — README documents architecture, recognition, Error Mode, setup, deployment and evidence
+NEXT: S10 — final lock and demo rehearsal
+GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[~] S8C[~] S9A[x] S9B[x] S10[ ]
 STACK: react/ts/vite; browser getUserMedia + self-hosted @mediapipe/tasks-vision Pose Landmarker Lite; VIDEO mode; GPU with CPU fallback; local model/WASM assets
 CONVENTION: preview is mirrored by CSS; toRecognitionSpace is the only x transform (x →1-x); recognition space =0°=UP, clockwise; semantic leftWrist is landmark15
-WHAT_CHANGED: S9A production URL and smoke gate recorded; HTTPS page, favicon, camera permission, pose model, refresh, and non-development-device access verified
-TESTS: npm run typecheck ✓; npm test ✓ (154 tests); npm run build ✓; production smoke ✓ at https://semaphore-green.vercel.app
-GATE_STATUS: S9A PASS — production URL opens, favicon returns 200, camera permission works, pose model loads, refresh works, and a non-development device was tested
+WHAT_CHANGED: S9B README added with data flow, ownership table, setup/build/deploy commands, recognition/Error Mode explanation, demo alphabet disclaimer, privacy, bonuses, tested evidence, and honest limitations
+TESTS: README traceability audit ✓; inherited S9A checks remain ✓: npm run typecheck, npm test (154 tests), npm run build, production smoke at https://semaphore-green.vercel.app
+GATE_STATUS: S9B PASS — README claims are traceable to STATE/DECISIONS/MEASUREMENTS/QA; pending camera, phone, accuracy, and reliability claims are explicitly not asserted
 ALPHABET: Directional Demo Alphabet (A–F), verified:false until camera measurements; ordered pairs: yes; perspective: signalperson anatomical left/right
 GO/NO-GO: M1 <todo> M2 <pending> M3 <todo> M4 <todo> → level L<pending M2>
 KEY FILES: src/app/App.tsx; src/components/CameraStage.tsx; src/components/MissionHUD.tsx; src/components/StatusPill.tsx; src/styles.css
