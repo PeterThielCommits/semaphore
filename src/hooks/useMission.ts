@@ -157,6 +157,7 @@ function analyzeTargets(
 ): ErrorObject | null {
   const errors = targets.map((target) => analyzeAttempt(features, target, {
     orderedPairs: LETTER_MAPPING_CONFIG.orderedPairs,
+    otherTargetAngleDeg: targets.find((other) => other.side !== target.side)?.angleDeg,
     lastSymbol: recognition.lastSymbol,
     restVisitedSinceLastSymbol: recognition.rearmed,
     recentAngles: histories[target.side],

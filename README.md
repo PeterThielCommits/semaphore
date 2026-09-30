@@ -1,132 +1,303 @@
 # SEMAPHORE
 
-> **Your body is the keyboard.**
+> **Ваше тело — это клавиатура.**
 
-SEMAPHORE is a browser-only webcam mini-game for sending a short silent message with arm poses. It explores hands-free input and explainable motion recognition: a person moves, the camera extracts body landmarks, and the app turns the measured pose into a mission action, a corrective hint, or a result.
+SEMAPHORE — браузерная игра и эксперимент с управлением без клавиатуры: пользователь показывает короткое сообщение движениями рук, а приложение распознаёт позу через веб-камеру, объясняет ошибку и помогает исправить её.
 
-The strongest demo moment is **wrong movement -> specific error -> correction -> success**, not the final score.
+Главная демонстрационная цепочка проекта:
 
-## Problem And Concept
+**неверное движение -> конкретная ошибка -> одна коррекция -> успешный сигнал**
 
-Typing is not always convenient or possible. SEMAPHORE is an interaction experiment for silent, playful, camera-based communication without touching a keyboard. The camera is required: without a live webcam there is no input signal.
+Видео и распознавание работают локально в браузере. Серверная часть, аккаунты, база данных и загрузка видеопотока не используются.
 
-The main flow is landing -> camera permission -> calibration -> tutorial -> mission -> Error Mode correction -> message sent -> local result. Quick Practice is an optional angle check using the same recognition engine.
+## Содержание
 
-## Architecture
+- [Возможности](#возможности)
+- [Быстрый старт](#быстрый-старт)
+- [Как пользоваться](#как-пользоваться)
+- [Как работает распознавание](#как-работает-распознавание)
+- [Режимы и действия](#режимы-и-действия)
+- [Архитектура](#архитектура)
+- [Структура проекта](#структура-проекта)
+- [Команды](#команды)
+- [Деплой](#деплой)
+- [Камера и приватность](#камера-и-приватность)
+- [Проверка качества](#проверка-качества)
+- [Ограничения](#ограничения)
+- [Технологии и авторство](#технологии-и-авторство)
+- [Документация проекта](#документация-проекта)
 
-The application is a Vite + React + TypeScript browser app. React renders the UI; the tracking loop stays outside React state and publishes low-rate UI snapshots.
+## Возможности
 
-```text
-Camera stream
-  -> MediaPipe Pose Landmarker (landmarks only)
-  -> visibility validation
-  -> one mirror transform + pose normalization
-  -> arm geometry features
-  -> sector quantization / service gesture detection
-  -> circular smoothing, hysteresis and hold timing
-  -> state machine
-  -> action or Error Analyzer
-  -> UI feedback
-  -> score/session
-  -> localStorage result
-```
+- Запуск прямо в современном браузере без установки отдельного приложения.
+- Работа с живым видеопотоком через `getUserMedia`.
+- Локальная модель MediaPipe Pose Landmarker Lite: приложение получает опорные точки тела, но не использует готовый классификатор жестов.
+- Автоматическая калибровка кадра перед началом миссии.
+- Живой скелет поверх изображения с камеры.
+- Поза-призрак с целевыми направлениями для текущего символа.
+- Нормализация позы вокруг плеч, коррекция ориентации и вычисление геометрии рук.
+- Распознавание направлений по восьми секторам: `0° = вверх`, далее по часовой стрелке.
+- Сглаживание углов, гистерезис секторов и обязательное удержание позы.
+- Четыре готовые миссии: `ABC`, `DEF`, `ACE`, `BDF`.
+- Демонстрационный алфавит из шести пар направлений: `A-F`.
+- Три отдельные служебные команды: REST для повторного вооружения, DELETE WAVE для удаления, SEND HOLD для отправки сообщения.
+- Error Mode: одна приоритетная подсказка с измеренным значением, направлением коррекции и повторной попыткой.
+- Пауза при низкой уверенности вместо угадывания результата.
+- Быстрая практика отдельных направлений на том же движке распознавания.
+- Локальный подсчёт очков, точности, серии, ошибок и исправлений.
+- Сохранение лучшего результата и последней сессии в `localStorage` браузера.
+- Опциональные звуковые сигналы через Web Audio API и переключатель звука.
+- Адаптивный интерфейс для настольного браузера, планшета и портретной/альбомной разметки камеры.
+- Поддержка системной настройки уменьшения анимации `prefers-reduced-motion`.
+- Техническая панель отладки по адресу с параметром `?debug=1`.
 
-Relevant modules are separated by responsibility:
+## Быстрый старт
 
-- `src/vision`: camera frames, MediaPipe tracking, normalization and features.
-- `src/recognition`: sectors, temporal validation, service gestures, state machine and Error Mode.
-- `src/game`: mission data, session lifecycle, scoring and local persistence.
-- `src/components` and `src/app`: camera stage, skeleton/target overlays, HUD, hints and result UI.
-- `src/audio`: optional local WebAudio feedback.
+### Требования
 
-## How Recognition Works
+- Node.js актуальной LTS-ветки.
+- npm.
+- Современный браузер с поддержкой веб-камеры, например актуальные Chrome, Edge или Firefox.
+- Камера, в кадре которой видны верхняя часть тела и оба запястья.
 
-MediaPipe Pose Landmarker supplies landmarks only. Our code validates visibility, centers and scales the pose around the shoulders, removes shoulder roll, computes arm angles/elbow angles/torso orientation, and quantizes arm directions into eight sectors. Angles use the project convention **0 degrees = UP, clockwise**.
-
-The preview is mirrored with CSS for natural interaction. Recognition applies exactly one explicit transform in `src/vision/normalization.ts`: `x -> 1 - x`. No other recognition module flips coordinates. Semantic `leftWrist` remains landmark 15, so ordered pairs use the signalperson's anatomical left and right sides.
-
-Temporal logic uses a five-frame circular median, sector hysteresis and an injected-clock hold/cooldown. Service actions are separate from letters:
-
-- REST re-arms the next repeated symbol.
-- DELETE is a wave and has priority over SEND.
-- SEND is a still hold.
-
-Thresholds are centralized in `src/recognition/thresholds.ts`. They are starting hypotheses, not camera accuracy claims. Current values include a 500 ms pose hold, 8 degree sector hysteresis, 20 degree angle tolerance, 155 degree straight-elbow threshold, and 300 ms error persistence. See `docs/MEASUREMENTS.md` for the actual measurement status.
-
-## Error Mode
-
-The Error Analyzer returns one best actionable correction in a fixed priority order: visibility -> body orientation -> torso tilt -> hand side -> elbow -> arm angle -> sector ambiguity -> stability -> re-arm. A hint includes the measured value or delta, the expected condition, and a direction for correction. Hints persist long enough to read and are not replaced by lower-priority noise.
-
-Low-confidence frames pause recognition and ask for better framing instead of guessing. The deterministic Error Mode coverage includes wrong angle, bent elbow, missing wrist, body orientation, instability, wrong side, sector boundary and repeated symbol; live camera correction still requires a physical run.
-
-## Demo Alphabet
-
-The current build uses a **Directional Demo Alphabet**, not a complete historical semaphore table. The six project-defined pairs in `src/recognition/letterMapper.ts` are `A-F` and remain `verified: false` until the M2/M4 camera measurements are completed. Pairs are ordered as `(left arm sector, right arm sector)` from the signalperson's perspective.
-
-An open reference confirms the contemporary semaphore model uses two arms in eight directions, but it is not used to claim that our six demo pairs are historical mappings: [The Scout Association semaphore signals PDF](https://prod-cms.scouts.org.uk/media/5508/generic-resources/semaphore-signals.pdf). REST, DELETE WAVE and SEND HOLD are product service actions, not historical letters.
-
-## Our Code And Third-Party Code
-
-| Area | Ownership | Details |
-|---|---|---|
-| UI, mission flow and styling | Ours | React components, state transitions and visual feedback in `src/` |
-| Normalization, geometry and recognition | Ours | Feature extraction, sectors, smoothing, state machine and Error Analyzer |
-| Scoring and records | Ours | Deterministic local scoring and versioned localStorage persistence |
-| Pose landmarks | Third-party | MediaPipe Tasks Vision Pose Landmarker Lite, Apache-2.0 distribution |
-| UI/runtime foundation | Third-party | React and React DOM |
-| Build tooling | Third-party | Vite, TypeScript and Vitest |
-| Initial scaffold | Third-party boilerplate | The Vite/React template is disclosed as project boilerplate |
-
-## Setup And Commands
-
-Requirements: a current Node.js installation and a browser with webcam support. Install dependencies and run the local development server:
+### Установка и запуск
 
 ```bash
 npm install
 npm run dev
 ```
 
-Available checks:
+После запуска Vite покажет локальный адрес, обычно `http://localhost:5173`. Откройте его в браузере, разрешите доступ к камере и следуйте калибровке.
+
+`localhost` считается безопасным контекстом, поэтому камера доступна без отдельной настройки HTTPS. Для опубликованного сайта нужен HTTPS.
+
+### Предпросмотр production-сборки
 
 ```bash
-npm run typecheck
-npm test
 npm run build
 npm run preview
 ```
 
-The model asset is checked into `public/models/pose_landmarker_lite.task`; MediaPipe WASM assets are in `public/wasm`. No CDN is required at runtime. For local camera access, use the Vite URL shown by the dev server. Production camera access requires HTTPS.
+Сборка появится в каталоге `dist`. Команда `preview` запускает локальный сервер для проверки уже собранной версии.
 
-## Deployment
+## Как пользоваться
 
-The static production build is configured for Vercel in `vercel.json`: `npm run build`, output `dist`, SPA fallback, WASM MIME headers and immutable caching for model/WASM assets. The verified production URL is [semaphore-green.vercel.app](https://semaphore-green.vercel.app). S9A smoke evidence recorded HTTPS loading, favicon HTTP 200, camera permission, pose model loading, refresh, and access from a non-development device.
+1. Откройте приложение и выберите **Начать миссию** или **Быстрая практика**.
+2. Разрешите доступ к камере в браузере.
+3. На калибровке встаньте лицом к камере, отойдите на достаточное расстояние и поднимите обе руки.
+4. Убедитесь, что в кадре помещаются плечи, руки и оба запястья; избегайте контрового света.
+5. Пройдите короткое обучение или пропустите его.
+6. Выберите миссию.
+7. Совместите обе руки с направлениями позы-призрака и удерживайте позу неподвижно.
+8. После принятия символа вернитесь в нейтральную REST-позицию перед следующим повторяющимся символом.
+9. Для удаления последнего символа выполните взмах обеими поднятыми руками.
+10. Когда слово готово, выполните SEND HOLD: поднимите обе руки и замрите до отправки.
+11. В результате будут показаны сообщение, очки, точность, серия, количество действий, ошибок, исправлений и время.
 
-## Camera And Privacy
+Если поза неверна, не меняйте несколько условий одновременно. Error Mode показывает одну лучшую коррекцию: например, выпрямить локоть, повернуть корпус к камере или сдвинуть руку по часовой стрелке на измеренное количество градусов.
 
-Use a laptop/desktop in landscape framing with the full upper body and both arms visible, stable lighting, and enough distance for the wrists to remain in frame. The app needs camera permission and a live stream; it does not claim phone support or a reliability percentage.
+## Как работает распознавание
 
-Video frames and pose processing stay on the device. Camera data is not uploaded, saved, sent to a backend, or used for an online account. There is no backend, authentication, database or leaderboard.
+Пайплайн приложения:
 
-## Implemented Bonuses
+```text
+Видеопоток камеры
+  -> MediaPipe Pose Landmarker
+  -> проверка видимости landmarks
+  -> единственное зеркальное преобразование
+  -> нормализация позы
+  -> признаки рук, локтей и корпуса
+  -> восемь направленных секторов
+  -> сглаживание, гистерезис и таймер удержания
+  -> state machine
+  -> действие или Error Analyzer
+  -> интерфейс, очки и результат
+```
 
-- Own landmark-to-action recognition logic rather than a gesture-classifier shortcut.
-- Deterministic score, streak and correction accounting.
-- Best score, accuracy, streak and last-session summary in localStorage.
-- Optional synthesized WebAudio tones with mute preference persistence.
-- CSS visual feedback and reduced-motion handling.
-- Quick Practice / Angle Lab using the same recognition engine.
+MediaPipe предоставляет только опорные точки тела. Собственная логика проекта затем:
 
-Phone support is intentionally not claimed because it has not been tested on a phone.
+- применяет единственное преобразование `x -> 1 - x` в `src/vision/normalization.ts`;
+- масштабирует позу относительно плеч;
+- учитывает наклон линии плеч и корпуса;
+- вычисляет углы рук, углы локтей, видимость и расстояния;
+- переводит направления в восемь секторов;
+- использует циклические угловые разности, чтобы корректно обрабатывать переход через `0°/360°`;
+- удерживает кандидата достаточно долго перед фиксацией;
+- блокирует повторный символ до REST-переармирования.
 
-## Tested Evidence And Limitations
+Предпросмотр зеркалится CSS для естественного взаимодействия. В recognition space координата зеркалится только один раз. Семантическая `leftWrist` остаётся landmark `15`, поэтому упорядоченные пары интерпретируются с анатомической точки зрения сигналиста.
 
-Automated evidence currently passes: `npm run typecheck`, `npm test` (154 tests at S9A), and `npm run build`. Production smoke testing is recorded in `docs/STATE.md` and `docs/QA_MATRIX.md`.
+Все пороги собраны в `src/recognition/thresholds.ts`. Это стартовые гипотезы для камеры, а не заявленная точность распознавания.
 
-The following remain pending and must not be inferred from automated tests: M1 visibility, M2 angle jitter, M3 FPS, physical M4 left/right verification, the 15-case S8B camera matrix, stranger usability testing, a full camera mission run, reduced-motion compositor measurements, and numeric accuracy/reliability. `docs/MEASUREMENTS.md` and `docs/QA_MATRIX.md` are the sources of truth for these limits.
+## Режимы и действия
 
-## Project Records
+### Миссии
 
-- `docs/STATE.md` records phase gates, tested evidence and pending user actions.
-- `docs/DECISIONS.md` records architectural decisions and their sources.
-- `docs/MEASUREMENTS.md` records only real camera/browser measurements.
-- `docs/QA_MATRIX.md` records automated and manual QA status.
+| Миссия | Сообщение | Сложность | Назначение |
+|---|---|---|---|
+| Быстрый сигнал | `ABC` | Лёгкая | Знакомство с последовательностью направлений |
+| Ровная линия | `DEF` | Лёгкая | Короткая серия следующих пар |
+| Проверка сигнала | `ACE` | Средняя | Переключение между разными направлениями |
+| Точный забег | `BDF` | Средняя | Короткая финальная проверка точности |
+
+### Служебные жесты
+
+- **REST**: нейтральная позиция, которая переармирует распознавание следующего повторяющегося символа.
+- **DELETE WAVE**: взмах обеими поднятыми руками, удаляет последний символ; имеет приоритет над отправкой.
+- **SEND HOLD**: неподвижное удержание обеих рук, отправляет готовое сообщение.
+
+### Быстрая практика
+
+Режим практики проверяет направления по одному и использует тот же движок распознавания в реальном времени, что и миссия. Он подходит для знакомства с углами и не подменяет полноценный проход миссии.
+
+### Error Mode
+
+Анализатор выбирает одну подсказку в фиксированном порядке:
+
+`видимость -> ориентация -> наклон корпуса -> сторона руки -> локоть -> угол -> неоднозначность сектора -> стабильность -> REST`
+
+Подсказка разделена на три части: что измерено, что изменить и когда повторить. При низкой уверенности интерфейс переходит в паузу и просит улучшить кадрирование, а не выдаёт выдуманный символ.
+
+## Архитектура
+
+React отвечает за интерфейс. Частый tracking-цикл остаётся вне React state и публикует низкочастотные снимки состояния, чтобы не перегружать UI.
+
+- `src/vision` — камера, загрузка MediaPipe, опорные точки, нормализация и признаки.
+- `src/recognition` — сектора, сглаживание, служебные жесты, машина состояний, анализатор ошибок и подсказки.
+- `src/game` — миссии, жизненный цикл сессии, подсчёт очков и локальное сохранение.
+- `src/components` — камера, скелет, целевая поза, информационная панель, подсказки, отладка и результат.
+- `src/app` — маршрутизация экранов внутри одностраничного приложения.
+- `src/audio` — локальная Web Audio обратная связь.
+- `src/hooks` — связывание камеры, tracking и recognition с интерфейсом.
+- `src/utils` — геометрия, математика и время без зависимости от DOM.
+
+## Структура проекта
+
+```text
+public/
+  models/pose_landmarker_lite.task  # локальная модель позы
+  wasm/                             # локальные MediaPipe WASM-файлы
+src/
+  app/                              # основное приложение
+  audio/                            # звуковая обратная связь
+  components/                       # UI и camera overlays
+  game/                             # миссии, scoring, persistence
+  hooks/                            # camera/tracking/mission hooks
+  i18n/                             # пользовательские строки на русском
+  recognition/                      # распознавание и Error Mode
+  utils/                            # чистые вспомогательные функции
+  vision/                           # pose landmarks и нормализация
+docs/                               # QA, решения, измерения и сценарий демо
+vercel.json                        # конфигурация статического деплоя
+```
+
+## Команды
+
+```bash
+# разработка с hot reload
+npm run dev
+
+# проверка TypeScript без генерации файлов
+npm run typecheck
+
+# запуск всех автоматизированных тестов Vitest
+npm test
+
+# production-проверка: typecheck + Vite build
+npm run build
+
+# локальный просмотр каталога dist
+npm run preview
+```
+
+## Деплой
+
+Приложение собирается как статический Vite-сайт. В репозитории есть `vercel.json` с настройками:
+
+- команда сборки: `npm run build`;
+- каталог результата: `dist`;
+- SPA fallback на `index.html`;
+- корректный MIME type для WASM;
+- длительное immutable-кэширование файлов модели и WASM.
+
+### Vercel
+
+1. Импортируйте репозиторий в Vercel.
+2. Оставьте команду сборки `npm run build`.
+3. Укажите output directory `dist`, если платформа не подхватила `vercel.json` автоматически.
+4. Дождитесь HTTPS-домена и проверьте разрешение камеры на опубликованном адресе.
+
+Проверенный адрес проекта: [semaphore-green.vercel.app](https://semaphore-green.vercel.app).
+
+### Другой статический хостинг
+
+Можно разместить содержимое `dist` на другом хостинге статических файлов. Хостинг должен:
+
+- отдавать сайт по HTTPS;
+- поддерживать SPA fallback для `index.html`;
+- не блокировать загрузку `.task` и `.wasm` файлов;
+- сохранять пути `/models/*` и `/wasm/*`.
+
+Без HTTPS камера на обычном удалённом домене браузером, как правило, заблокирована.
+
+## Камера и приватность
+
+Для стабильного запуска:
+
+- используйте горизонтальное положение ноутбука или планшета для демонстрации;
+- держите верхнюю часть тела и оба запястья внутри кадра;
+- оставьте между собой и камерой достаточно места, обычно около 1,5–2 м;
+- используйте равномерное освещение без яркого окна за спиной;
+- закройте другие вкладки и приложения, которые используют камеру;
+- при ошибке доступа проверьте разрешение камеры в настройках сайта браузера.
+
+Видео не отправляется на сервер, не сохраняется в файл и не используется для аккаунта. Точки тела обрабатываются на устройстве. В `localStorage` сохраняются только локальные игровые показатели: лучший результат, точность, серия, число действий и последняя сессия. Сервер, авторизация, база данных и таблица лидеров в проекте отсутствуют.
+
+## Проверка качества
+
+Автоматические проверки на текущем состоянии проекта:
+
+- `npm run typecheck` — проходит;
+- `npm test` — проходит: 80 тестов в 13 корневых файлах;
+- `npm run build` — проходит.
+
+Проверки реальной камеры нельзя заменить автоматическими тестами. Перед публичной демонстрацией выполните ручную матрицу из `docs/QA_MATRIX.md`: освещение, расстояние, край кадра, зеркальность, левая/правая рука, согнутый локоть, граница сектора, движение во время удержания, повтор символа, отказ разрешения и слабое устройство.
+
+Для сценария презентации используйте `docs/DEMO_SCRIPT.md`: там есть короткая 60-секундная и подробная 3-минутная репетиции.
+
+## Ограничения
+
+- Это демонстрационный направленный алфавит `A-F`, а не полная историческая таблица семафора.
+- Шесть пар направлений имеют статус `verified: false` до завершения физических замеров на камере.
+- Не заявляется процент точности или надёжности: automated tests не измеряют реальную камеру.
+- Поддержка конкретного телефона, браузера и второго устройства требует отдельного ручного прогона и не считается автоматически подтверждённой.
+- Телефонная камера не объявляется официально поддержанной без физического теста в portrait и landscape.
+- При плохом кадрировании или низкой видимости приложение ставит распознавание на паузу.
+- Отладочный режим `?debug=1` предназначен для разработки и диагностики, а не для доказательства качества опубликованной версии.
+
+## Технологии и авторство
+
+| Область | Реализация |
+|---|---|
+| Интерфейс и игровой поток | Собственные React-компоненты и CSS |
+| Нормализация и геометрия | Собственная логика `src/vision` и `src/utils` |
+| Распознавание | Собственные сектора, сглаживание, state machine и Error Analyzer |
+| Счёт и прогресс | Собственные детерминированные правила и `localStorage` |
+| Landmarks тела | MediaPipe Tasks Vision Pose Landmarker Lite, распространение Apache-2.0 |
+| UI/runtime | React и React DOM |
+| Сборка | Vite и TypeScript |
+| Тесты | Vitest |
+| Начальный каркас | Шаблон Vite/React, раскрытый как boilerplate |
+
+MediaPipe используется только как источник опорных точек тела. Готовый классификатор жестов для определения букв не применяется.
+
+## Документация проекта
+
+- [`docs/STATE.md`](docs/STATE.md) — текущее состояние фаз, гейтов, доказательств и ручных действий.
+- [`docs/QA_MATRIX.md`](docs/QA_MATRIX.md) — автоматическая и ручная матрица качества.
+- [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md) — реальные измерения камеры и браузера.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — архитектурные решения и их источники.
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — сценарии 60 секунд и 3 минуты.
+- [`docs/MASTER_INDEX.md`](docs/MASTER_INDEX.md) — индекс проектных требований.
+
+Историческая модель восьми направлений сверялась по [справочнику semaphore signals The Scout Association](https://prod-cms.scouts.org.uk/media/5508/generic-resources/semaphore-signals.pdf). Ссылку нельзя трактовать как подтверждение того, что шесть демонстрационных пар проекта являются историческими буквами.

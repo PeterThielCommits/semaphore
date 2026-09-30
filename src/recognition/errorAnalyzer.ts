@@ -89,7 +89,8 @@ export function analyzeAttempt(features: PoseFeatures, target: PoseTarget, conte
     const deltaDeg = signedAngleDiff(arm.armAngleDeg, target.angleDeg)
     const other = armOf(features, otherSide(target.side))
     const otherVisible = Number.isFinite(other.armAngleDeg) && other.visibility >= VISION_CONFIG.minVisibility
-    const otherDeltaDeg = otherVisible ? signedAngleDiff(other.armAngleDeg, target.angleDeg) : Number.NaN
+    const otherTargetAngle = context.otherTargetAngleDeg ?? target.angleDeg
+    const otherDeltaDeg = otherVisible ? signedAngleDiff(other.armAngleDeg, otherTargetAngle) : Number.NaN
     if (Math.abs(deltaDeg) > VISION_CONFIG.angleToleranceDeg && Math.abs(otherDeltaDeg) <= VISION_CONFIG.angleToleranceDeg) {
       const fields: ErrorFields = {
         affectedSide: target.side,

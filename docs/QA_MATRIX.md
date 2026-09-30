@@ -6,7 +6,7 @@
 
 Automated source audit found no remaining user-facing English phrases in `src/app`, `src/components`, `src/i18n`, camera states, mission/result screens, Error Mode, accessibility labels, or debug controls. Technical identifiers, enum values, library names, and landmark diagnostics remain English only where they are not user copy or are required for internal behavior.
 
-Build gate: `npm run typecheck`, `npm test` (156/156), and `npm run build` PASS. Physical camera, three-gesture, mobile viewport, and console checks remain manual and are not inferred from automated gates.
+Build gate: `npm run typecheck`, `npm test` (80/80 root tests), and `npm run build` PASS. Test discovery is limited to `tests/**/*.test.ts`, so managed worktree copies are not counted. Physical camera, three-gesture, mobile viewport, and console checks remain manual and are not inferred from automated gates.
 
 A — угол; B — локоть; C — кисть вне кадра; D — корпус повёрнут; E — нестабильность; F — не та рука; G — граница сектора; H — повтор буквы.
 
@@ -92,3 +92,13 @@ The executable checks cover the deterministic equivalents of wrong angle, bent e
 | Correct This remains distinct | CODE PASS | Existing `HintController`/`ErrorHint` reason → action → retry hierarchy remains active and is not rendered as success. |
 | Success transition animation | CODE PASS | `.error-hint--locked` uses a one-shot enter animation on the mounted success block; reduced-motion global rule remains active. |
 | Physical game, movement, mobile and console regression | PENDING | Requires real camera/device run; automated gates cannot infer webcam behavior. |
+
+## Final full-system regression audit
+
+| Check | Status | Evidence |
+|---|---|---|
+| Ordered-pair wrong-hand diagnosis | PASS | Reproduced a false `ARM_ANGLE` when one arm occupied the paired arm's distinct target; analyzer now receives the paired target angle. Regression test passes in `tests/errorAnalyzer.test.ts`. |
+| No-camera recovery copy | CODE PASS | `NotFoundError`/`DevicesNotFoundError` now map to a dedicated retryable `missing` state with concrete Russian guidance. Browser/device reproduction remains manual. |
+| Test isolation | PASS | Vitest includes only root `tests/**/*.test.ts`; `npm test` reports 80 tests in 13 files instead of counting `.kilo/worktrees` duplicates. |
+| Production HTTPS reachability | PASS | `https://semaphore-green.vercel.app` returned the production page title during this audit. Camera, model, gestures and console on the deployed build were not reverified from this environment. |
+| Threshold changes | PASS | No `VISION_CONFIG` threshold was changed; `MEASUREMENTS.md` remains unchanged because no physical measurement was performed. |

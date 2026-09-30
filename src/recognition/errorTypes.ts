@@ -49,6 +49,7 @@ export interface AngleSample {
 export interface AttemptContext {
   /** HandSide validator runs only for ordered-pair alphabets (§52 p.1); S5A decides. */
   orderedPairs: boolean
+  otherTargetAngleDeg?: number
   lastSymbol: string | null
   restVisitedSinceLastSymbol: boolean
   /** Recent smoothed angles of the target arm, used by the stability validator. */

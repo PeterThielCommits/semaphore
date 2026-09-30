@@ -116,6 +116,15 @@ it('TEST F: wrong hand yields a side-specific correction only for ordered pairs'
     expect(disabled?.code).toBe('ARM_ANGLE')
 })
 
+it('uses the paired target angle when validating ordered hand sides', () => {
+    const error = analyzeAttempt(
+      makeFeatures({ left: { armAngleDeg: 135 }, right: { armAngleDeg: 135 } }),
+      makeTarget({ side: 'left', angleDeg: 270 }),
+      makeContext({ orderedPairs: true, otherTargetAngleDeg: 135 }),
+    )
+    expect(error?.code).toBe('HAND_SIDE')
+})
+
 it('TEST G: pose near a sector boundary yields an ambiguity hint', () => {
     const error = analyzeAttempt(makeFeatures({ left: { armAngleDeg: 32 } }), makeTarget({ angleDeg: 45 }), makeContext())
     expect(error?.code).toBe('SECTOR_AMBIGUITY')

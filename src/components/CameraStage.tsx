@@ -16,7 +16,7 @@ import { StatusPill } from './StatusPill'
 import { ResultPanel } from './ResultPanel'
 import { soundEngine } from '../audio/soundEngine'
 
-const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
+const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'missing', 'unsupported', 'error']
 const targets = {
   A: { symbol: 'A', side: 'left', angleDeg: 0, expectsTorsoAligned: true },
   B: { symbol: 'B', side: 'left', angleDeg: 45, expectsTorsoAligned: true },
@@ -173,7 +173,7 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
             action={practice ? activeAttempt?.action ?? 'SEARCHING' : missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
             holdProgress={practice ? activeAttempt?.holdProgress ?? 0 : missionState.holdProgress}
             locked={practice ? activeAttempt?.locked ?? false : missionState.recognition.phase === 'SUCCESS'}
-            successDetail={practice ? 'Направление удержано. Можно перейти к следующему.' : strings.mission.accepted(currentSymbol)}
+            successDetail={practice ? strings.practice.accepted : strings.mission.accepted(currentSymbol)}
             instruction={practice ? strings.practice.target(target.angleDeg) : strings.mission.activePrompt}
           />
         </div>

@@ -6,6 +6,7 @@ export type CameraStatus =
   | 'ready'
   | 'denied'
   | 'busy'
+  | 'missing'
   | 'unsupported'
   | 'error'
 
@@ -39,8 +40,8 @@ function cameraErrorStatus(error: unknown): CameraStatus {
     return 'busy'
   }
 
-  if (error.name === 'NotFoundError') {
-    return 'error'
+  if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+    return 'missing'
   }
 
   return 'error'
