@@ -12,6 +12,8 @@ import type { MissionData } from '../game/missionData'
 import { useMission } from '../hooks/useMission'
 import { sessionElapsedMs } from '../game/sessionEngine'
 import { CalibrationPanel } from './CalibrationPanel'
+import { MissionHUD, TargetHUD } from './MissionHUD'
+import { StatusPill } from './StatusPill'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 const targets = {
@@ -63,12 +65,14 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
 
   return (
     <section className="camera-stage" aria-labelledby="camera-title">
-      <div className="camera-copy">
-        <h2 id="camera-title">{strings.camera.title}</h2>
-        <p>{strings.camera.privacy}</p>
-      </div>
+      {!calibrationOnly && <MissionHUD session={missionState.session} recognition={missionState.recognition} />}
 
-      <div className="camera-frame">
+      <div className="camera-center">
+        <div className="camera-copy">
+          <h2 id="camera-title">{strings.camera.title}</h2>
+          <p>{strings.camera.privacy}</p>
+        </div>
+        <div className="camera-frame">
         <video
           ref={videoRef}
           className="camera-preview"
@@ -90,6 +94,7 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
             )}
           </div>
         )}
+        </div>
       </div>
 
       {calibrationOnly && <CalibrationPanel snapshot={sectors.calibration} onContinue={sectors.calibration.ready ? onCalibrationReady : undefined} />}
@@ -104,22 +109,25 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
         </div>
       )}
 
-      {!calibrationOnly && !complete && <div className="mission-hud">
-        <div><span>{strings.mission.target}</span><strong>{mission.symbols[missionState.session.targetIndex] ?? 'SEND'}</strong></div>
-        <div><span>{strings.mission.message}</span><strong>{missionState.session.message || '—'}</strong></div>
-        <div><span>{strings.mission.status}</span><strong>{missionState.recognition.phase}</strong></div>
+      {!calibrationOnly && !complete && <div className="mission-lower-hud">
+        <TargetHUD
+          session={missionState.session}
+          holdProgress={missionState.holdProgress}
+          prompt={missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
+        />
+        <div className="mission-feedback">
+          <ErrorHint
+            hint={missionState.hint}
+            action={missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
+            holdProgress={missionState.holdProgress}
+            locked={missionState.recognition.phase === 'SUCCESS'}
+          />
+        </div>
       </div>}
 
-      {!calibrationOnly && !complete && <p className="mission-prompt">
-        {missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
-        {' '}{strings.mission.deletePrompt}
-      </p>}
-
-      {!calibrationOnly && !complete && <ErrorHint
-        hint={missionState.hint}
-        action={missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
-        holdProgress={missionState.holdProgress}
-        locked={missionState.recognition.phase === 'SUCCESS'}
+      {!calibrationOnly && <StatusPill
+        action={missionState.error ? 'CORRECT_THIS' : missionState.recognition.phase === 'SUCCESS' ? 'LOCKED' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
+        complete={complete}
       />}
 
       {!calibrationOnly && complete && <section className="mission-result" role="status" aria-live="polite">

@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   color: #f4f7fb;
-  background: #101827;
+  background: #080d16;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -42,11 +42,11 @@ button:focus-visible {
 }
 
 .panel {
-  width: min(100%, 56rem);
-  padding: clamp(2rem, 8vw, 5rem);
+  width: min(100%, 92rem);
+  padding: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid #314158;
   border-radius: 1.5rem;
-  background: #172236;
+  background: #101827;
   box-shadow: 0 2rem 5rem #080d16aa;
 }
 
@@ -88,8 +88,37 @@ h1 {
 .tutorial .button-secondary { margin-top: 0; }
 
 .camera-stage {
-  margin: 2rem 0 1.25rem;
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
 }
+
+.mission-topbar { display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid #314158; }
+.brand-lockup, .score-hud { display: flex; gap: 0.7rem; align-items: center; }
+.brand-lockup .eyebrow { margin: 0; font-size: 0.65rem; }
+.brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border: 1px solid #d6f36b; border-radius: 0.65rem; color: #d6f36b; font-weight: 900; }
+.mission-progress { width: min(20rem, 32%); color: #b9c5d6; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; }
+.progress-track, .hold-bar { height: 0.35rem; margin-top: 0.45rem; overflow: hidden; border-radius: 999px; background: #314158; }
+.progress-track span, .hold-bar span { display: block; height: 100%; border-radius: inherit; background: #d6f36b; transition: width 150ms linear; }
+.score-hud { color: #b9c5d6; font-size: 0.65rem; letter-spacing: 0.08em; }
+.score-hud span { display: grid; gap: 0.15rem; }
+.score-hud strong { color: #f4f7fb; font-size: 0.85rem; }
+.camera-center { min-width: 0; }
+.mission-lower-hud { display: grid; gap: 1rem; grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.3fr); }
+.mission-side-hud { padding: 1.1rem; border: 1px solid #314158; border-radius: 1rem; background: #172236; }
+.mission-side-hud .eyebrow { margin-bottom: 0.5rem; }
+.target-letter { color: #d6f36b; font-size: clamp(5rem, 12vw, 9rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.08em; }
+.message-line { display: grid; gap: 0.25rem; margin-top: 1.25rem; padding-top: 0.8rem; border-top: 1px solid #314158; }
+.message-line span, .side-tip { color: #8292aa; font-size: 0.7rem; letter-spacing: 0.1em; }
+.message-line strong { overflow-wrap: anywhere; color: #f4f7fb; }
+.side-tip { line-height: 1.4; }
+.mission-feedback { min-width: 0; }
+.mission-feedback .error-hint { height: 100%; margin-top: 0; }
+.status-pill { display: inline-flex; gap: 0.6rem; align-items: center; justify-self: start; padding: 0.65rem 1rem; border: 1px solid #a4d8ff66; border-radius: 999px; color: #a4d8ff; background: #152638; letter-spacing: 0.08em; }
+.status-pill span { display: grid; width: 1.3rem; height: 1.3rem; place-items: center; border-radius: 50%; color: #101827; background: currentColor; font-weight: 900; }
+.status-pill--hold { color: #d6f36b; background: #202b1c; }
+.status-pill--correct_this { color: #ffb86b; background: #251d18; }
+.status-pill--locked, .status-pill--success { color: #d6f36b; background: #202b1c; }
 
 .mission-grid { display: grid; gap: 0.75rem; margin: 1.5rem 0 0.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 .mission-card { display: grid; gap: 0.4rem; border-radius: 0.9rem; text-align: left; }
@@ -227,5 +256,8 @@ h1 {
     min-height: 13rem;
   }
 
-  .mission-hud, .mission-result dl { grid-template-columns: 1fr 1fr; }
+  .mission-topbar, .score-hud { align-items: flex-start; flex-wrap: wrap; }
+  .mission-progress { order: 3; width: 100%; }
+  .mission-lower-hud { grid-template-columns: 1fr; }
+  .mission-result dl { grid-template-columns: 1fr 1fr; }
 }
