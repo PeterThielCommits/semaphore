@@ -76,7 +76,7 @@ The executable checks cover the deterministic equivalents of wrong angle, bent e
 
 | Check | Status | Evidence |
 |---|---|---|
-| Large portrait camera frame | CODE PASS | `.camera-frame` uses a 4:3 portrait frame with `min(66svh, 34rem)` sizing instead of the former 13rem cap. |
+| Large portrait camera frame | CODE PASS | `.camera-frame` uses a constrained 3:4 portrait frame sized from `66svh` instead of the former 13rem cap, preserving geometry on narrow phones. |
 | Landscape / tablet / desktop frame | CODE PASS | Responsive 16:9 frame, viewport max-height caps, and no horizontal overflow rules are defined in `src/styles.css`. |
 | Preview and overlays preserve geometry | CODE PASS | Preview uses `object-fit: contain`; skeleton and target overlays size from the same video bounding rect. |
 | Touch and safe-area handling | CODE PASS | Buttons have a 44px-equivalent minimum height, touch-action optimization, and safe-area padding. |

@@ -320,9 +320,10 @@ h1 {
   }
 
   .camera-frame {
-    min-height: min(66svh, 34rem);
+    width: min(100%, calc(66svh * 3 / 4));
+    max-height: min(66svh, 34rem);
     margin-top: 0.65rem;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 4;
     border-radius: 0.85rem;
   }
 
@@ -343,7 +344,7 @@ h1 {
 
 @media (max-width: 40rem) and (orientation: landscape) {
   .camera-frame {
-    min-height: 0;
+    width: 100%;
     max-height: 58svh;
     aspect-ratio: 16 / 9;
   }
