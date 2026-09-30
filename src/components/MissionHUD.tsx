@@ -9,7 +9,6 @@ interface MissionHUDProps {
 }
 
 export function MissionHUD({ session, recognition }: MissionHUDProps) {
-  const target = session.mission.symbols[session.targetIndex] ?? 'SEND'
   const progress = `${session.targetIndex}/${session.mission.symbols.length}`
 
   return (
@@ -18,14 +17,14 @@ export function MissionHUD({ session, recognition }: MissionHUDProps) {
         <span className="brand-mark" aria-hidden="true">S</span>
         <div><p className="eyebrow">SEMAPHORE</p><strong>{session.mission.title}</strong></div>
       </div>
-      <div className="mission-progress" aria-label={`Mission progress ${progress}`}>
-        <span>MISSION {progress}</span>
+      <div className="mission-progress" aria-label={strings.mission.progress(progress)}>
+        <span>{strings.mission.mission} {progress}</span>
         <div className="progress-track"><span style={{ width: `${(session.targetIndex / session.mission.symbols.length) * 100}%` }} /></div>
       </div>
-      <div className="score-hud" aria-label="Live mission counters">
-        <span>ACTIONS <strong>{session.attempts}</strong></span>
-        <span>ERRORS <strong>{session.errors}</strong></span>
-        <span>STATE <strong>{recognition.phase}</strong></span>
+      <div className="score-hud" aria-label={strings.mission.counters}>
+        <span>{strings.mission.actionsShort} <strong>{session.attempts}</strong></span>
+        <span>{strings.mission.errorsShort} <strong>{session.errors}</strong></span>
+        <span>{strings.mission.state} <strong>{strings.mission.phases[recognition.phase]}</strong></span>
         <AudioToggle />
       </div>
     </header>
@@ -39,13 +38,13 @@ interface TargetHUDProps {
 }
 
 export function TargetHUD({ session, holdProgress, prompt }: TargetHUDProps) {
-  const target = session.mission.symbols[session.targetIndex] ?? 'SEND'
+  const target = session.mission.symbols[session.targetIndex] ?? 'ОТПРАВКА'
   return (
-    <aside className="mission-side-hud" aria-label="Current mission target">
-      <p className="eyebrow">NEXT SIGNAL</p>
-      <div className="target-letter" aria-label={`Target ${target}`}>{target}</div>
+    <aside className="mission-side-hud" aria-label={strings.mission.currentTarget}>
+      <p className="eyebrow">{strings.mission.nextSignal}</p>
+      <div className="target-letter" aria-label={strings.mission.targetLabel(target)}>{target}</div>
       <p className="mission-prompt">{prompt}</p>
-      <div className="message-line"><span>TRANSMISSION</span><strong>{session.message || strings.mission.emptyMessage}</strong></div>
+      <div className="message-line"><span>{strings.mission.transmission}</span><strong>{session.message || strings.mission.emptyMessage}</strong></div>
       {holdProgress > 0 && <div className="hold-bar" aria-label={strings.attempt.holdProgress}><span style={{ width: `${holdProgress * 100}%` }} /></div>}
       <p className="side-tip">{strings.mission.deletePrompt}</p>
     </aside>

@@ -5,6 +5,7 @@ import { VISION_CONFIG } from '../recognition/thresholds'
 import type { SectorRecognitionResult } from '../recognition/sectorQuantizer'
 import type { PoseFeatures } from '../vision/features'
 import { circularJitterStats } from '../utils/timing'
+import { strings } from '../i18n/strings'
 
 interface DebugOverlayProps {
   frameRef: React.MutableRefObject<PoseFrame | null>
@@ -14,11 +15,12 @@ interface DebugOverlayProps {
   sectorResult: SectorRecognitionResult | null
   sectorResultRef: React.MutableRefObject<SectorRecognitionResult | null>
   features: PoseFeatures | null
+  errorCode?: string | null
 }
 
 const keyIndices = [POSE_LANDMARK.leftShoulder, POSE_LANDMARK.rightShoulder, POSE_LANDMARK.leftElbow, POSE_LANDMARK.rightElbow, POSE_LANDMARK.leftWrist, POSE_LANDMARK.rightWrist, POSE_LANDMARK.leftHip, POSE_LANDMARK.rightHip]
 
-export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, sectorResultRef, features }: DebugOverlayProps) {
+export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, sectorResultRef, features, errorCode }: DebugOverlayProps) {
   const [visible, setVisible] = useState<number[]>([])
   const [recording, setRecording] = useState<'visibility' | 'jitter' | null>(null)
   const startedAt = useRef(0)
@@ -63,21 +65,24 @@ export function DebugOverlay({ frameRef, fps, status, delegate, sectorResult, se
   }, [enabled, frameRef, recording])
 
   if (!enabled) return null
-  return <aside className="debug-overlay" aria-label="Technical debug overlay">
-    <strong>DEBUG</strong>
-    <span>model: {status}</span>
-    <span>delegate: {delegate ?? '—'}</span>
+  return <aside className="debug-overlay" aria-label={strings.debug.label}>
+    <strong>{strings.debug.title}</strong>
+    <span>{strings.debug.model}: {status}</span>
+    <span>{strings.debug.delegate}: {delegate ?? '—'}</span>
     <span>fps: {fps.toFixed(0)}</span>
-      <span>visibility S/L/W: {visible.slice(0, 6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
-      <span>hips: {visible.slice(6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
-      <span>orientation: {formatMetric(features?.bodyOrientationScore)} · ratio {formatMetric(features?.shoulderToTorsoRatio)} · torso {formatMetric(features?.torsoTiltDeg)}°</span>
-    <span>left: {formatSector(sectorResult?.left)} · right: {formatSector(sectorResult?.right)}</span>
-    <span>hold: {formatHold(sectorResult?.left.hold)} · {formatHold(sectorResult?.right.hold)}</span>
+      <span>{strings.debug.visibility}: {visible.slice(0, 6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
+      <span>{strings.debug.hips}: {visible.slice(6).map((value) => value.toFixed(2)).join(' / ') || '—'}</span>
+      <span>{strings.debug.orientation}: {formatMetric(features?.bodyOrientationScore)} · {strings.debug.ratio} {formatMetric(features?.shoulderToTorsoRatio)} · {strings.debug.torso} {formatMetric(features?.torsoTiltDeg)}°</span>
+      <span>{strings.debug.leftArm}: {formatMetric(features?.leftArm.armAngleDeg)}° · {strings.debug.elbow} {formatMetric(features?.leftArm.elbowAngleDeg)}° · {strings.debug.visibilityShort} {formatMetric(features?.leftArm.visibility)}</span>
+      <span>{strings.debug.rightArm}: {formatMetric(features?.rightArm.armAngleDeg)}° · {strings.debug.elbow} {formatMetric(features?.rightArm.elbowAngleDeg)}° · {strings.debug.visibilityShort} {formatMetric(features?.rightArm.visibility)}</span>
+      <span>{strings.debug.left}: {formatSector(sectorResult?.left)} · {strings.debug.right}: {formatSector(sectorResult?.right)}</span>
+      <span>{strings.debug.error}: {errorCode ?? strings.debug.none} · {strings.debug.elbowThreshold} {VISION_CONFIG.straightElbowDeg}°</span>
+    <span>{strings.debug.hold}: {formatHold(sectorResult?.left.hold)} · {formatHold(sectorResult?.right.hold)}</span>
     <button type="button" onClick={() => { visibilitySamples.current = []; startedAt.current = performance.now(); setRecording('visibility') }} disabled={recording !== null}>
-      {recording === 'visibility' ? 'Recording visibility 10s…' : 'Record visibility 10s'}
+      {recording === 'visibility' ? strings.debug.recordingVisibility : strings.debug.recordVisibility}
     </button>
     <button type="button" onClick={() => { samples.current = []; startedAt.current = performance.now(); setRecording('jitter') }} disabled={recording !== null}>
-      {recording === 'jitter' ? 'Recording jitter 10s…' : 'Record jitter 10s'}
+      {recording === 'jitter' ? strings.debug.recordingJitter : strings.debug.recordJitter}
     </button>
   </aside>
 }
@@ -93,5 +98,5 @@ function formatSector(arm: SectorRecognitionResult['left'] | undefined): string 
 
 function formatHold(hold: SectorRecognitionResult['left']['hold'] | undefined): string {
   if (!hold || hold.candidate === null) return '—'
-  return `S${hold.candidate} ${(hold.progress * 100).toFixed(0)}%${hold.completed ? ' LOCK' : ''}`
+   return `S${hold.candidate} ${(hold.progress * 100).toFixed(0)}%${hold.completed ? strings.debug.lock : ''}`
 }

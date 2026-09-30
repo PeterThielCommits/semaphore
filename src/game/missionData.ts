@@ -14,35 +14,35 @@ const availableSymbols = new Set(DEMO_LETTER_MAPPINGS.map(({ symbol }) => symbol
 export const MISSION_DATA: readonly MissionData[] = [
   {
     id: 'quick-signal',
-    title: 'QUICK SIGNAL',
+    title: 'БЫСТРЫЙ СИГНАЛ',
     phrase: 'ABC',
     symbols: ['A', 'B', 'C'],
     difficulty: 'easy',
-    description: 'Three neighboring directions to learn the keyboard.',
+    description: 'Три соседних направления для знакомства с клавиатурой тела.',
   },
   {
     id: 'steady-line',
-    title: 'STEADY LINE',
+    title: 'РОВНАЯ ЛИНИЯ',
     phrase: 'DEF',
     symbols: ['D', 'E', 'F'],
     difficulty: 'easy',
-    description: 'A short run across the next directional pair.',
+    description: 'Короткая серия через следующую пару направлений.',
   },
   {
     id: 'signal-check',
-    title: 'SIGNAL CHECK',
+    title: 'ПРОВЕРКА СИГНАЛА',
     phrase: 'ACE',
     symbols: ['A', 'C', 'E'],
     difficulty: 'medium',
-    description: 'Switch between separated directions without rushing.',
+    description: 'Переключайтесь между разными направлениями без спешки.',
   },
   {
     id: 'precision-run',
-    title: 'PRECISION RUN',
+    title: 'ТОЧНЫЙ ЗАБЕГ',
     phrase: 'BDF',
     symbols: ['B', 'D', 'F'],
     difficulty: 'medium',
-    description: 'A compact precision sequence for a final check.',
+    description: 'Короткая точная последовательность для финальной проверки.',
   },
 ] as const
 

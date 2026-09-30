@@ -39,15 +39,14 @@ function App() {
           </>
         ) : view === 'tutorial' ? (
           <section className="tutorial" aria-labelledby="tutorial-title">
-            <p className="eyebrow">QUICK TUTORIAL</p>
-            <h2 id="tutorial-title">Three rules for a clear signal</h2>
+            <p className="eyebrow">{strings.tutorial.eyebrow}</p>
+              <h2 id="tutorial-title">{strings.tutorial.title}</h2>
+              <p>{strings.tutorial.intro}</p>
             <ol>
-              <li><strong>Show the highlighted pose.</strong> Match the ghost direction with both arms.</li>
-              <li><strong>Hold steady.</strong> The signal locks when your body stops moving.</li>
-              <li><strong>Fix the highlighted error, then retry.</strong> One correction is all you need.</li>
+              {strings.tutorial.steps.map((step) => <li key={step.title}><strong>{step.title}</strong> {step.detail}</li>)}
             </ol>
-            <button type="button" onClick={() => setView('missions')}>Start mission</button>
-            <button type="button" className="button-secondary" onClick={() => setView('missions')}>Skip tutorial</button>
+            <button type="button" onClick={() => setView('missions')}>{strings.tutorial.start}</button>
+            <button type="button" className="button-secondary" onClick={() => setView('missions')}>{strings.tutorial.skip}</button>
           </section>
         ) : view === 'practice' ? (
           <CameraStage mission={mission} practice onPracticeExit={() => setView('welcome')} />
@@ -58,7 +57,7 @@ function App() {
               {MISSION_DATA.map((item) => (
                 <button key={item.id} type="button" className="mission-card" onClick={() => { setMission(item); setView('camera') }}>
                   <strong>{item.title}</strong>
-                  <span>{item.phrase} · {item.difficulty}</span>
+                  <span>{item.phrase} · {strings.mission.difficulty[item.difficulty]}</span>
                   <small>{item.description}</small>
                 </button>
               ))}

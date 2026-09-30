@@ -2,9 +2,17 @@
 
 ## Acceptance tests Error Mode (S4B, S8C)
 
+## Full Russian localization
+
+Automated source audit found no remaining user-facing English phrases in `src/app`, `src/components`, `src/i18n`, camera states, mission/result screens, Error Mode, accessibility labels, or debug controls. Technical identifiers, enum values, library names, and landmark diagnostics remain English only where they are not user copy or are required for internal behavior.
+
+Build gate: `npm run typecheck`, `npm test` (156/156), and `npm run build` PASS. Physical camera, three-gesture, mobile viewport, and console checks remain manual and are not inferred from automated gates.
+
 A — угол; B — локоть; C — кисть вне кадра; D — корпус повёрнут; E — нестабильность; F — не та рука; G — граница сектора; H — повтор буквы.
 
 Automated S4B coverage: A/B/C/D/E/F/G/H remain PASS in `tests/errorAnalyzer.test.ts`; live temporal wiring and correction-to-lock are PASS in `tests/liveAttempt.test.ts`.
+
+Diagnostic follow-up: `?debug=1` now shows left/right arm angle, elbow angle, visibility, active error code, and the configured elbow threshold. Calibration reports a concrete low-light instruction when sampled brightness is below 42/255; this requires a physical camera run for PASS evidence.
 
 Manual camera run: **PENDING — requires a real camera/device.** Do not infer hint latency from unit tests.
 

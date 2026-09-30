@@ -36,7 +36,7 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
   const [practiceIndex, setPracticeIndex] = useState(0)
   const [selectedTarget, setSelectedTarget] = useState<keyof typeof targets>('A')
   const target = useMemo(() => practice ? practiceTargets[practiceIndex] : targets[selectedTarget], [practice, practiceIndex, selectedTarget])
-  const sectors = useSectorRecognition(pose.frameRef, target, status === 'ready' && pose.status === 'ready')
+  const sectors = useSectorRecognition(pose.frameRef, target, status === 'ready' && pose.status === 'ready', pose.brightness)
   const missionState = useMission(pose.frameRef, mission, !calibrationOnly && !practice && status === 'ready' && pose.status === 'ready')
   const complete = !practice && missionState.session.status === 'COMPLETE'
   const activeAttempt = practice ? sectors.attempt : null
@@ -112,7 +112,7 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
         <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={practice || sandbox ? sectors.attempt : null} targets={practice || sandbox ? undefined : missionTargets} />
-        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} features={sectors.featuresRef.current} />
+        <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} features={sectors.featuresRef.current} errorCode={missionState.error?.code ?? null} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
             <p>{strings.camera.states[status]}</p>
@@ -152,8 +152,8 @@ export function CameraStage({ mission, calibrationOnly = false, practice = false
 
       {!calibrationOnly && (practice || !complete) && <div className="mission-lower-hud">
         {practice ? (
-          <aside className="mission-side-hud" aria-label="Current practice target">
-            <p className="eyebrow">TARGET ANGLE</p>
+          <aside className="mission-side-hud" aria-label={strings.practice.currentTarget}>
+            <p className="eyebrow">{strings.practice.targetAngle}</p>
             <div className="target-letter">{target.angleDeg}°</div>
             <p className="mission-prompt">{strings.practice.target(target.angleDeg)}</p>
             {(activeAttempt?.holdProgress ?? 0) > 0 && <div className="hold-bar" aria-label={strings.attempt.holdProgress}><span style={{ width: `${(activeAttempt?.holdProgress ?? 0) * 100}%` }} /></div>}

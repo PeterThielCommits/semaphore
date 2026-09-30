@@ -59,14 +59,14 @@ export function ResultPanel({ session, onNewMission, onPractice }: ResultPanelPr
           <h2 id="result-title">{strings.mission.resultTitle}</h2>
         </div>
       </div>
-      <p className="result-kicker">TRANSMISSION COMPLETE</p>
+      <p className="result-kicker">{strings.mission.transmissionComplete}</p>
       <strong className="result-message">{session.message}</strong>
       <div className="result-sector-glow" aria-hidden="true" />
       <dl className="result-metrics">
         <Metric label={strings.mission.attempts} value={display.attempts} />
         <Metric label={strings.mission.errors} value={display.errors} />
         <Metric label={strings.mission.corrections} value={display.corrections} />
-        <Metric label={strings.mission.time} value={`${display.time.toFixed(1)}s`} />
+        <Metric label={strings.mission.time} value={`${display.time.toFixed(1)} с`} />
         <Metric label={strings.mission.score} value={score.score} detail={isNewBest ? strings.mission.newBest : undefined} />
         <Metric label={strings.mission.accuracy} value={`${score.accuracy}%`} />
         <Metric label={strings.mission.bestStreak} value={progress.bestStreak} />

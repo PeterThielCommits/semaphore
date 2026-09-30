@@ -26,7 +26,7 @@ describe('calibration', () => {
   it('gives a concrete distance correction', () => {
     const snapshot = evaluateCalibration(true, { ...features, shoulderWidthFrac: 0.5 }, true)
     expect(snapshot.ready).toBe(false)
-    expect(snapshot.instruction).toContain('shoulders')
+    expect(snapshot.instruction).toContain('плечи')
   })
 
   it('allows normal pose-landmarker jitter while holding the pose', () => {

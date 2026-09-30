@@ -1,7 +1,7 @@
 import { VISION_CONFIG } from './thresholds'
 import type { PoseFeatures } from '../vision/features'
 
-export type CalibrationCheckId = 'camera' | 'body' | 'hands' | 'raised' | 'distance' | 'facing' | 'stable'
+export type CalibrationCheckId = 'camera' | 'body' | 'hands' | 'raised' | 'distance' | 'facing' | 'lighting' | 'stable'
 
 export interface CalibrationCheck {
   id: CalibrationCheckId
@@ -17,22 +17,24 @@ export interface CalibrationSnapshot {
 
 export const initialCalibration: CalibrationSnapshot = {
   checks: [
-    { id: 'camera', label: 'Camera', passed: false },
-    { id: 'body', label: 'Body visible', passed: false },
-    { id: 'hands', label: 'Both hands visible', passed: false },
-    { id: 'raised', label: 'Hands-up visible', passed: false },
-    { id: 'distance', label: 'Distance OK', passed: false },
-    { id: 'facing', label: 'Facing camera', passed: false },
-    { id: 'stable', label: 'Stable', passed: false },
+    { id: 'camera', label: 'Камера', passed: false },
+    { id: 'body', label: 'Тело в кадре', passed: false },
+    { id: 'hands', label: 'Обе руки видны', passed: false },
+    { id: 'raised', label: 'Руки подняты', passed: false },
+    { id: 'distance', label: 'Расстояние подходит', passed: false },
+    { id: 'facing', label: 'Лицом к камере', passed: false },
+    { id: 'lighting', label: 'Свет подходит', passed: false },
+    { id: 'stable', label: 'Поза стабильна', passed: false },
   ],
   ready: false,
-  instruction: 'Allow camera access, then keep head, shoulders and both hands visible.',
+  instruction: 'Разрешите доступ к камере и держите в кадре голову, плечи и обе руки.',
 }
 
 export function evaluateCalibration(
   cameraReady: boolean,
   features: PoseFeatures | null,
   stable: boolean,
+  brightness: number | null = null,
 ): CalibrationSnapshot {
   const body = Boolean(features?.frameValid && (features.orientationVisibility ?? 0) >= VISION_CONFIG.minVisibility)
   const hands = Boolean(
@@ -51,28 +53,32 @@ export function evaluateCalibration(
     (features.bodyOrientationScore ?? 0) >= VISION_CONFIG.minBodyOrientationScore &&
     Math.abs(features.torsoTiltDeg) <= VISION_CONFIG.maxTorsoTiltDeg,
   )
+  const lighting = brightness === null || brightness >= VISION_CONFIG.minBrightness
   const checks: CalibrationCheck[] = [
-    { id: 'camera', label: 'Camera', passed: cameraReady },
-    { id: 'body', label: 'Body visible', passed: body },
-    { id: 'hands', label: 'Both hands visible', passed: hands },
-    { id: 'raised', label: 'Hands-up visible', passed: raised },
-    { id: 'distance', label: 'Distance OK', passed: distance },
-    { id: 'facing', label: 'Facing camera', passed: facing },
-    { id: 'stable', label: 'Stable', passed: stable },
+    { id: 'camera', label: 'Камера', passed: cameraReady },
+    { id: 'body', label: 'Тело в кадре', passed: body },
+    { id: 'hands', label: 'Обе руки видны', passed: hands },
+    { id: 'raised', label: 'Руки подняты', passed: raised },
+    { id: 'distance', label: 'Расстояние подходит', passed: distance },
+    { id: 'facing', label: 'Лицом к камере', passed: facing },
+    { id: 'lighting', label: 'Свет подходит', passed: lighting },
+    { id: 'stable', label: 'Поза стабильна', passed: stable },
   ]
   const failed = checks.find((check) => !check.passed)
-  const instruction = failed?.id === 'distance'
-    ? 'Step back or forward until your shoulders fit inside the frame.'
+  const instruction = failed?.id === 'lighting'
+    ? 'Свет слишком слабый. Включите лампу или встаньте лицом к окну, чтобы лицо, локти и кисти были видны.'
+    : failed?.id === 'distance'
+    ? 'Отойдите или подойдите ближе, чтобы плечи помещались в кадре.'
     : failed?.id === 'hands'
-      ? 'Raise both arms and keep every wrist, elbow and shoulder in frame.'
+      ? 'Поднимите обе руки и держите в кадре кисти, локти и плечи.'
       : failed?.id === 'raised'
-        ? 'Lift both hands above shoulder height for the calibration pose.'
+        ? 'Поднимите обе кисти выше плеч для калибровочной позы.'
         : failed?.id === 'facing'
-          ? 'Face the camera squarely and straighten your torso.'
+          ? 'Встаньте прямо лицом к камере и выпрямите корпус.'
           : failed?.id === 'stable'
-            ? 'Hold the calibration pose still for one second.'
+            ? 'Удерживайте калибровочную позу неподвижно одну секунду.'
             : failed?.id === 'body'
-              ? 'Step back so your head, shoulders and hips are visible.'
-              : 'Allow camera access to continue.'
+              ? 'Отойдите назад, чтобы были видны голова, плечи и бёдра.'
+              : 'Разрешите доступ к камере, чтобы продолжить.'
   return { checks, ready: !failed, instruction }
 }
