@@ -22,4 +22,19 @@ describe('progress persistence', () => {
     expect(loadProgress(mockStorage('{broken'))).toMatchObject({ attempts: 0, bestScore: 0 })
     expect(loadProgress(null).lastSession).toBeNull()
   })
+
+  it('rejects valid JSON from an incompatible schema or malformed record', () => {
+    const wrongVersion = mockStorage(JSON.stringify({ version: 2, bestScore: 99 }))
+    const malformed = mockStorage(JSON.stringify({
+      version: 1,
+      bestScore: '99',
+      bestAccuracy: 100,
+      bestStreak: 2,
+      attempts: 1,
+      lastSession: null,
+    }))
+
+    expect(loadProgress(wrongVersion)).toEqual(loadProgress(null))
+    expect(loadProgress(malformed)).toEqual(loadProgress(null))
+  })
 })

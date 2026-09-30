@@ -1,13 +1,13 @@
 # STATE
-LAST_DONE: S7C — Quick Practice mode
-CURRENT_PHASE: S7C automated implementation complete; manual browser camera practice check remains pending
-NEXT: Run S7A refresh check, S7B browser event/mute check and S7C practice camera check, then S8A automated QA
-GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[ ] S8B[ ] S8C[ ] S9A[ ] S9B[ ] S10[ ]
+LAST_DONE: S8A — Automated QA and missing coverage
+CURRENT_PHASE: S8A automated gate complete; manual browser/camera checks remain pending
+NEXT: S8B manual camera matrix and threshold tuning
+GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[ ] S8C[ ] S9A[ ] S9B[ ] S10[ ]
 STACK: react/ts/vite; browser getUserMedia + self-hosted @mediapipe/tasks-vision Pose Landmarker Lite; VIDEO mode; GPU with CPU fallback; local model/WASM assets
 CONVENTION: preview is mirrored by CSS; toRecognitionSpace is the only x transform (x →1-x); recognition space =0°=UP, clockwise; semantic leftWrist is landmark15
-WHAT_CHANGED: S7C adds an optional Quick Practice camera mode with 45°/90°/135° left-arm targets, the shared normalized feature/analyzer pipeline, hold and concrete error hints, landing/result entry points, and no phone mode without device verification; S7B audio and visual effects remain unchanged
-TESTS: npm run typecheck ✓; npm test ✓ (150 tests; external .kilo worktree duplicates are also discovered); npm run build ✓; Vite smoke GET / ✓; git diff --check only reports pre-existing index.html trailing whitespace
-GATE_STATUS: S7C PARTIAL — shared analyzer integration, practice UI, typecheck/tests/build and smoke GET PASS; manual camera practice through all three angles and browser event timing remain pending; phone mode intentionally omitted without device verification
+WHAT_CHANGED: S8A adds explicit ±8° sector-noise stability coverage and incompatible/malformed localStorage schema coverage; existing angle, normalized coordinate, quantization, hysteresis, elbow, delta direction, error priority, hold, rearm, wave, send, scoring and persistence tests were audited and retained
+TESTS: npm run typecheck ✓; npm test ✓ (152 tests; external .kilo worktree duplicates are also discovered); npm run build ✓; Vite smoke GET / ✓; git diff --check only reports pre-existing index.html trailing whitespace
+GATE_STATUS: S8A PASS — every §25 deterministic test item has coverage; strict typecheck, full test suite, production build and local smoke GET pass; camera matrix remains S8B manual work
 ALPHABET: Directional Demo Alphabet (A–F), verified:false until camera measurements; ordered pairs: yes; perspective: signalperson anatomical left/right
 GO/NO-GO: M1 <todo> M2 <pending> M3 <todo> M4 <todo> → level L<pending M2>
 KEY FILES: src/app/App.tsx; src/components/CameraStage.tsx; src/components/MissionHUD.tsx; src/components/StatusPill.tsx; src/styles.css

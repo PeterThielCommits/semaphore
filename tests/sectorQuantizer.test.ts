@@ -40,6 +40,24 @@ describe('sector quantizer', () => {
     expect(result.left.smoothedAngleDeg).toBeCloseTo(359)
     expect(result.left.sector).toBe(0)
   })
+
+  it('keeps a target sector stable under the red-team +/-8 degree noise band', () => {
+    const tracker = new DirectionalSectorTracker()
+    const features = (angle: number): PoseFeatures => ({
+      leftArm: { armAngleDeg: angle, elbowAngleDeg: 180, wristDistNorm: 1, visibility: 1 },
+      rightArm: { armAngleDeg: 180, elbowAngleDeg: 180, wristDistNorm: 1, visibility: 1 },
+      shoulderLineAngleDeg: 0,
+      torsoTiltDeg: 0,
+      shoulderToTorsoRatio: 1,
+      shoulderWidthFrac: 0.2,
+      frameValid: true,
+    })
+
+    const samples = [0, 8, -8, 7, -7, 0]
+    const results = samples.map((angle, index) => tracker.update(features(angle), index * 100).left)
+    expect(results.every(({ sector }) => sector === 0)).toBe(true)
+    expect(results.at(-1)?.hold.completed).toBe(true)
+  })
 })
 
 describe('hold tracker', () => {
