@@ -4,7 +4,7 @@ import { strings } from '../i18n/strings'
 import { MISSION_DATA, type MissionData } from '../game/missionData'
 import { soundEngine } from '../audio/soundEngine'
 
-type View = 'welcome' | 'calibration' | 'tutorial' | 'missions' | 'camera'
+type View = 'welcome' | 'calibration' | 'tutorial' | 'missions' | 'camera' | 'practice'
 
 function App() {
   const [view, setView] = useState<View>('welcome')
@@ -28,6 +28,9 @@ function App() {
             <button type="button" onClick={startMission}>
               {strings.app.startMission}
             </button>
+            <button type="button" className="button-secondary" onClick={() => setView('practice')}>
+              {strings.app.quickPractice}
+            </button>
           </>
         ) : view === 'calibration' ? (
           <>
@@ -46,6 +49,8 @@ function App() {
             <button type="button" onClick={() => setView('missions')}>Start mission</button>
             <button type="button" className="button-secondary" onClick={() => setView('missions')}>Skip tutorial</button>
           </section>
+        ) : view === 'practice' ? (
+          <CameraStage mission={mission} practice onPracticeExit={() => setView('welcome')} />
         ) : view === 'missions' ? (
           <>
             <h2>{strings.mission.selectTitle}</h2>
@@ -62,7 +67,7 @@ function App() {
           </>
         ) : (
           <>
-            <CameraStage key={mission.id} mission={mission} onNewMission={() => setView('missions')} />
+            <CameraStage key={mission.id} mission={mission} onNewMission={() => setView('missions')} onPractice={() => setView('practice')} />
             <button type="button" className="button-secondary" onClick={() => setView('missions')}>
               {strings.app.back}
             </button>

@@ -22,19 +22,24 @@ const targets = {
   B: { symbol: 'B', side: 'left', angleDeg: 45, expectsTorsoAligned: true },
   C: { symbol: 'C', side: 'right', angleDeg: 90, expectsTorsoAligned: true },
 } satisfies Record<string, PoseTarget>
+const practiceTargets = [45, 90, 135].map((angleDeg) => ({
+  symbol: `${angleDeg}°`, side: 'left' as const, angleDeg, expectsTorsoAligned: true,
+})) satisfies readonly PoseTarget[]
 
-interface CameraStageProps { mission: MissionData; calibrationOnly?: boolean; onCalibrationReady?: () => void; onNewMission?: () => void }
+interface CameraStageProps { mission: MissionData; calibrationOnly?: boolean; practice?: boolean; onCalibrationReady?: () => void; onNewMission?: () => void; onPractice?: () => void; onPracticeExit?: () => void }
 
-export function CameraStage({ mission, calibrationOnly = false, onCalibrationReady, onNewMission }: CameraStageProps) {
+export function CameraStage({ mission, calibrationOnly = false, practice = false, onCalibrationReady, onNewMission, onPractice, onPracticeExit }: CameraStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
   const sandbox = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1' && new URLSearchParams(window.location.search).get('sandbox') === '1'
+  const [practiceIndex, setPracticeIndex] = useState(0)
   const [selectedTarget, setSelectedTarget] = useState<keyof typeof targets>('A')
-  const target = useMemo(() => targets[selectedTarget], [selectedTarget])
+  const target = useMemo(() => practice ? practiceTargets[practiceIndex] : targets[selectedTarget], [practice, practiceIndex, selectedTarget])
   const sectors = useSectorRecognition(pose.frameRef, target, status === 'ready' && pose.status === 'ready')
-  const missionState = useMission(pose.frameRef, mission, !calibrationOnly && status === 'ready' && pose.status === 'ready')
-  const complete = missionState.session.status === 'COMPLETE'
+  const missionState = useMission(pose.frameRef, mission, !calibrationOnly && !practice && status === 'ready' && pose.status === 'ready')
+  const complete = !practice && missionState.session.status === 'COMPLETE'
+  const activeAttempt = practice ? sectors.attempt : null
   const missionTargets = missionState.targets.map((missionTarget) => ({
     target: missionTarget,
     error: missionState.error,
@@ -89,14 +94,14 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
 
   return (
     <section className="camera-stage" aria-labelledby="camera-title">
-      {!calibrationOnly && <MissionHUD session={missionState.session} recognition={missionState.recognition} />}
+      {!calibrationOnly && !practice && <MissionHUD session={missionState.session} recognition={missionState.recognition} />}
 
       <div className="camera-center">
         <div className="camera-copy">
-          <h2 id="camera-title">{strings.camera.title}</h2>
-          <p>{strings.camera.privacy}</p>
+          <h2 id="camera-title">{practice ? strings.practice.title : strings.camera.title}</h2>
+          <p>{practice ? strings.practice.intro : strings.camera.privacy}</p>
         </div>
-        <div className={`camera-frame camera-frame--${missionState.recognition.phase.toLowerCase()}${missionState.hint.visible ? ' camera-frame--error' : ''}`}>
+        <div className={`camera-frame camera-frame--${practice ? activeAttempt?.action.toLowerCase() ?? 'searching' : missionState.recognition.phase.toLowerCase()}${practice ? activeAttempt?.hint.visible ? ' camera-frame--error' : '' : missionState.hint.visible ? ' camera-frame--error' : ''}`}>
         <video
           ref={videoRef}
           className="camera-preview"
@@ -106,7 +111,7 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
           aria-label={strings.camera.title}
         />
         <SkeletonOverlay frameRef={pose.frameRef} videoRef={videoRef} />
-        <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={sandbox ? sectors.attempt : null} targets={sandbox ? undefined : missionTargets} />
+        <TargetPoseOverlay frameRef={pose.frameRef} videoRef={videoRef} attempt={practice || sandbox ? sectors.attempt : null} targets={practice || sandbox ? undefined : missionTargets} />
         <DebugOverlay frameRef={pose.frameRef} fps={pose.fps} status={pose.status} delegate={pose.delegate} sectorResult={sectors.result} sectorResultRef={sectors.resultRef} features={sectors.featuresRef.current} />
         {status !== 'ready' && (
           <div className="camera-state" role="status" aria-live="polite">
@@ -123,7 +128,19 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
 
       {calibrationOnly && <CalibrationPanel snapshot={sectors.calibration} onContinue={sectors.calibration.ready ? onCalibrationReady : undefined} />}
 
-      {!calibrationOnly && sandbox && (
+      {!calibrationOnly && practice && (
+        <div className="practice-hud" aria-live="polite">
+          <p className="eyebrow">{strings.practice.target(target.angleDeg)}</p>
+          <p>{practiceIndex + 1} / {practiceTargets.length}</p>
+          {activeAttempt?.locked && (
+            <button type="button" onClick={() => setPracticeIndex((index) => (index + 1) % practiceTargets.length)}>
+              {practiceIndex === practiceTargets.length - 1 ? strings.practice.complete : strings.practice.next}
+            </button>
+          )}
+        </div>
+      )}
+
+      {!calibrationOnly && !practice && sandbox && (
         <div className="error-sandbox" aria-label={strings.sandbox.label}>
           <label htmlFor="sandbox-target">{strings.sandbox.target}</label>
           <select id="sandbox-target" value={selectedTarget} onChange={(event) => setSelectedTarget(event.target.value as keyof typeof targets)}>
@@ -133,28 +150,37 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
         </div>
       )}
 
-      {!calibrationOnly && !complete && <div className="mission-lower-hud">
-        <TargetHUD
-          session={missionState.session}
-          holdProgress={missionState.holdProgress}
-          prompt={missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
-        />
+      {!calibrationOnly && (practice || !complete) && <div className="mission-lower-hud">
+        {practice ? (
+          <aside className="mission-side-hud" aria-label="Current practice target">
+            <p className="eyebrow">TARGET ANGLE</p>
+            <div className="target-letter">{target.angleDeg}°</div>
+            <p className="mission-prompt">{strings.practice.target(target.angleDeg)}</p>
+            {(activeAttempt?.holdProgress ?? 0) > 0 && <div className="hold-bar" aria-label={strings.attempt.holdProgress}><span style={{ width: `${(activeAttempt?.holdProgress ?? 0) * 100}%` }} /></div>}
+          </aside>
+        ) : (
+          <TargetHUD
+            session={missionState.session}
+            holdProgress={missionState.holdProgress}
+            prompt={missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
+          />
+        )}
         <div className="mission-feedback">
           <ErrorHint
-            hint={missionState.hint}
-            action={missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
-            holdProgress={missionState.holdProgress}
-            locked={missionState.recognition.phase === 'SUCCESS'}
+            hint={practice ? activeAttempt?.hint ?? null : missionState.hint}
+            action={practice ? activeAttempt?.action ?? 'SEARCHING' : missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
+            holdProgress={practice ? activeAttempt?.holdProgress ?? 0 : missionState.holdProgress}
+            locked={practice ? activeAttempt?.locked ?? false : missionState.recognition.phase === 'SUCCESS'}
           />
         </div>
       </div>}
 
-      {!calibrationOnly && <StatusPill
+      {!calibrationOnly && !practice && <StatusPill
         action={missionState.error ? 'CORRECT_THIS' : missionState.recognition.phase === 'SUCCESS' ? 'LOCKED' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
         complete={complete}
       />}
 
-      {!calibrationOnly && complete && <ResultPanel session={missionState.session} onNewMission={onNewMission ?? (() => undefined)} />}
+      {!calibrationOnly && complete && <ResultPanel session={missionState.session} onNewMission={onNewMission ?? (() => undefined)} onPractice={onPractice} />}
 
       {!calibrationOnly && status === 'ready' && (
         <div className="camera-status" role="status" aria-live="polite">
@@ -164,6 +190,7 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
           {pose.status === 'error' && <button type="button" onClick={pose.retry}>{strings.pose.retry}</button>}
         </div>
       )}
+      {practice && <button type="button" className="button-secondary" onClick={onPracticeExit}>{strings.practice.back}</button>}
     </section>
   )
 }

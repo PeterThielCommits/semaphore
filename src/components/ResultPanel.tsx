@@ -9,9 +9,10 @@ import { soundEngine } from '../audio/soundEngine'
 interface ResultPanelProps {
   session: MissionSession
   onNewMission: () => void
+  onPractice?: () => void
 }
 
-export function ResultPanel({ session, onNewMission }: ResultPanelProps) {
+export function ResultPanel({ session, onNewMission, onPractice }: ResultPanelProps) {
   const elapsedSeconds = sessionElapsedMs(session, session.completedAtMs ?? session.startedAtMs) / 1000
   const score = scoreSession(session)
   const [progress, setProgress] = useState<ProgressStats>(() => loadProgress())
@@ -71,6 +72,7 @@ export function ResultPanel({ session, onNewMission }: ResultPanelProps) {
         <Metric label={strings.mission.bestStreak} value={progress.bestStreak} />
       </dl>
       <button type="button" className="result-action" onClick={onNewMission}>{strings.mission.newMission}</button>
+      {onPractice && <button type="button" className="result-action button-secondary" onClick={onPractice}>{strings.app.quickPractice}</button>}
     </section>
   )
 }

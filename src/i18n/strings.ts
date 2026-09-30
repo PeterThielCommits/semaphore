@@ -9,6 +9,7 @@ export const strings = {
     alphabetNotice: 'Directional Demo Alphabet · 6 camera-ready pairs · not a full historical table',
     startCamera: 'Start camera',
     startMission: 'Start mission',
+    quickPractice: 'Quick practice',
     back: 'Back',
   },
   audio: {
@@ -35,6 +36,14 @@ export const strings = {
     newBest: 'NEW BEST',
     newMission: 'New mission',
     chooseAgain: 'Choose another mission',
+  },
+  practice: {
+    title: 'QUICK PRACTICE',
+    intro: 'Train one direction at a time on the same live recognition engine.',
+    target: (angle: number) => `Match ${angle}° with your left arm`,
+    next: 'Next direction',
+    complete: 'Practice set complete',
+    back: 'Back to start',
   },
   camera: {
     title: 'Camera preview',
