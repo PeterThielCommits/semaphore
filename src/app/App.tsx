@@ -65,7 +65,7 @@ function App() {
           </>
         ) : (
           <>
-            <CameraStage key={mission.id} mission={mission} />
+            <CameraStage key={mission.id} mission={mission} onNewMission={() => setView('missions')} />
             <button type="button" className="button-secondary" onClick={() => setView('missions')}>
               {strings.app.back}
             </button>

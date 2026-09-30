@@ -10,10 +10,10 @@ import { ErrorHint } from './ErrorHint'
 import type { PoseTarget } from '../recognition/errorTypes'
 import type { MissionData } from '../game/missionData'
 import { useMission } from '../hooks/useMission'
-import { sessionElapsedMs } from '../game/sessionEngine'
 import { CalibrationPanel } from './CalibrationPanel'
 import { MissionHUD, TargetHUD } from './MissionHUD'
 import { StatusPill } from './StatusPill'
+import { ResultPanel } from './ResultPanel'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 const targets = {
@@ -22,9 +22,9 @@ const targets = {
   C: { symbol: 'C', side: 'right', angleDeg: 90, expectsTorsoAligned: true },
 } satisfies Record<string, PoseTarget>
 
-interface CameraStageProps { mission: MissionData; calibrationOnly?: boolean; onCalibrationReady?: () => void }
+interface CameraStageProps { mission: MissionData; calibrationOnly?: boolean; onCalibrationReady?: () => void; onNewMission?: () => void }
 
-export function CameraStage({ mission, calibrationOnly = false, onCalibrationReady }: CameraStageProps) {
+export function CameraStage({ mission, calibrationOnly = false, onCalibrationReady, onNewMission }: CameraStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
@@ -130,17 +130,7 @@ export function CameraStage({ mission, calibrationOnly = false, onCalibrationRea
         complete={complete}
       />}
 
-      {!calibrationOnly && complete && <section className="mission-result" role="status" aria-live="polite">
-        <p className="eyebrow">{mission.title}</p>
-        <h2>{strings.mission.resultTitle}</h2>
-        <strong className="result-message">{missionState.session.message}</strong>
-        <dl>
-          <div><dt>{strings.mission.attempts}</dt><dd>{missionState.session.attempts}</dd></div>
-          <div><dt>{strings.mission.errors}</dt><dd>{missionState.session.errors}</dd></div>
-          <div><dt>{strings.mission.corrections}</dt><dd>{missionState.session.corrections}</dd></div>
-          <div><dt>{strings.mission.time}</dt><dd>{(sessionElapsedMs(missionState.session, performance.now()) / 1000).toFixed(1)}s</dd></div>
-        </dl>
-      </section>}
+      {!calibrationOnly && complete && <ResultPanel session={missionState.session} onNewMission={onNewMission ?? (() => undefined)} />}
 
       {!calibrationOnly && status === 'ready' && (
         <div className="camera-status" role="status" aria-live="polite">

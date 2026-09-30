@@ -13,3 +13,5 @@
 Процедура: поднять физически левую руку и сверить landmark 15 (`leftWrist`) в recognition space; UI mirror не меняет semantic left/right.
 Результат: кодовая конвенция проверена unit-тестом; физическая проверка landmark требует ручного camera test.
 ## FPS до/после анимаций (S6C)
+Инструмент: открыть mission/result в DevTools, сравнить DebugOverlay FPS с motion и при `prefers-reduced-motion: reduce`; записать baseline/result и viewport.
+Результат: PENDING — требуется ручной browser/camera test; автоматический build не измеряет compositor FPS.

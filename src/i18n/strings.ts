@@ -25,6 +25,10 @@ export const strings = {
     errors: 'Detected errors',
     corrections: 'Corrections',
     time: 'Time',
+    score: 'Score',
+    accuracy: 'Accuracy',
+    bestStreak: 'Best streak',
+    newMission: 'New mission',
     chooseAgain: 'Choose another mission',
   },
   camera: {
