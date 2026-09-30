@@ -58,17 +58,30 @@ export function usePoseTracking(videoRef: RefObject<HTMLVideoElement | null>, st
           if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.currentTime !== lastVideoTime) {
             lastVideoTime = video.currentTime
             const timestamp = performance.now()
-            const result: PoseLandmarkerResult = landmarker!.detectForVideo(video, timestamp)
-            const frame = firstPose(result, timestamp)
-            frameRef.current = frame
-            detectedFrames += 1
-            if (timestamp - lastUiUpdate >= 500) {
-              const elapsed = (timestamp - fpsStartedAt) / 1000
-              const fps = elapsed > 0 ? detectedFrames / elapsed : 0
-              setState((current) => ({ ...current, fps, frame }))
-              lastUiUpdate = timestamp
-              detectedFrames = 0
-              fpsStartedAt = timestamp
+            try {
+              const result: PoseLandmarkerResult = landmarker!.detectForVideo(video, timestamp)
+              const frame = firstPose(result, timestamp)
+              frameRef.current = frame
+              detectedFrames += 1
+              if (timestamp - lastUiUpdate >= 500) {
+                const elapsed = (timestamp - fpsStartedAt) / 1000
+                const fps = elapsed > 0 ? detectedFrames / elapsed : 0
+                setState((current) => ({ ...current, fps, frame }))
+                lastUiUpdate = timestamp
+                detectedFrames = 0
+                fpsStartedAt = timestamp
+              }
+            } catch (error) {
+              cancelled = true
+              cancelAnimationFrame(animationFrame)
+              landmarker?.close()
+              frameRef.current = null
+              setState((current) => ({
+                ...current,
+                status: 'error',
+                error: error instanceof Error ? error.message : 'Pose tracking failed',
+              }))
+              return
             }
           }
           animationFrame = requestAnimationFrame(track)

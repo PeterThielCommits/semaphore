@@ -38,4 +38,17 @@ Critical tests: angle noise ±8°, operating distance 1.5–2 m, mirror/left-rig
 
 ## Red-team §40 and jury audit §39 (S8C)
 
-Not part of this phase; retain pending until S8C.
+### Automated / code-audited evidence
+
+| Area | Status | Evidence |
+|---|---|---|
+| A — Workability | PARTIAL | `npm run typecheck`, `npm test`, and `npm run build` pass; camera permission, HTTPS URL, model load, and end-to-end camera mission require a physical run. |
+| B — Error Mode | PARTIAL | Acceptance tests A–H pass in `tests/errorAnalyzer.test.ts`; live camera correction-to-lock wiring passes in `tests/liveAttempt.test.ts`; physical demonstrations remain pending. |
+| C — Technical | PASS | Landmark-only MediaPipe source, explicit `toRecognitionSpace`, own feature/sector/hysteresis/state/error logic, debug overlay behind `?debug=1`, and local tests are present in source. |
+| D — UX | PARTIAL | Target, skeleton, progress, one corrective hint, result, mute, reduced-motion styles, and camera recovery copy are implemented; readability and unfamiliar-user flow require manual run. |
+| E — Originality | PARTIAL | Body-as-keyboard, camera-dependent recognition, and measured corrective hints are implemented; live jury presentation is not executed by this session. |
+| F — Bonuses | PARTIAL | Scoring/persistence/audio/FX are implemented; no reliability percentage or untested phone support is claimed. |
+
+### Red-team scenarios
+
+The executable checks cover the deterministic equivalents of wrong angle, bent elbow, missing wrist, body orientation, instability, wrong side, sector boundary, repeated symbol, mirror semantics, low confidence pause, service gesture priority, and model/camera retry paths. The §40 physical scenarios (distance, lighting, occlusion, background motion, device performance, permission denial, production refresh) remain **PENDING** because this session has no camera, second device, or production URL access. No camera PASS or numeric reliability claim is inferred.
