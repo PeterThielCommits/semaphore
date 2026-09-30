@@ -11,6 +11,7 @@ import type { PoseTarget } from '../recognition/errorTypes'
 import type { MissionData } from '../game/missionData'
 import { useMission } from '../hooks/useMission'
 import { sessionElapsedMs } from '../game/sessionEngine'
+import { CalibrationPanel } from './CalibrationPanel'
 
 const retryableStatuses: CameraStatus[] = ['denied', 'busy', 'unsupported', 'error']
 const targets = {
@@ -19,17 +20,17 @@ const targets = {
   C: { symbol: 'C', side: 'right', angleDeg: 90, expectsTorsoAligned: true },
 } satisfies Record<string, PoseTarget>
 
-interface CameraStageProps { mission: MissionData }
+interface CameraStageProps { mission: MissionData; calibrationOnly?: boolean; onCalibrationReady?: () => void }
 
-export function CameraStage({ mission }: CameraStageProps) {
+export function CameraStage({ mission, calibrationOnly = false, onCalibrationReady }: CameraStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const { status, stream, retry } = useCamera()
   const pose = usePoseTracking(videoRef, stream)
   const sandbox = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1' && new URLSearchParams(window.location.search).get('sandbox') === '1'
   const [selectedTarget, setSelectedTarget] = useState<keyof typeof targets>('A')
   const target = useMemo(() => targets[selectedTarget], [selectedTarget])
-  const sectors = useSectorRecognition(pose.frameRef, target)
-  const missionState = useMission(pose.frameRef, mission, status === 'ready' && pose.status === 'ready')
+  const sectors = useSectorRecognition(pose.frameRef, target, status === 'ready' && pose.status === 'ready')
+  const missionState = useMission(pose.frameRef, mission, !calibrationOnly && status === 'ready' && pose.status === 'ready')
   const complete = missionState.session.status === 'COMPLETE'
   const missionTargets = missionState.targets.map((missionTarget) => ({
     target: missionTarget,
@@ -53,6 +54,10 @@ export function CameraStage({ mission }: CameraStageProps) {
       video.srcObject = null
     }
   }, [stream])
+
+  useEffect(() => {
+    if (calibrationOnly && sectors.calibration.ready) onCalibrationReady?.()
+  }, [calibrationOnly, onCalibrationReady, sectors.calibration.ready])
 
   const canRetry = retryableStatuses.includes(status)
 
@@ -87,7 +92,9 @@ export function CameraStage({ mission }: CameraStageProps) {
         )}
       </div>
 
-      {sandbox && (
+      {calibrationOnly && <CalibrationPanel snapshot={sectors.calibration} onContinue={sectors.calibration.ready ? onCalibrationReady : undefined} />}
+
+      {!calibrationOnly && sandbox && (
         <div className="error-sandbox" aria-label={strings.sandbox.label}>
           <label htmlFor="sandbox-target">{strings.sandbox.target}</label>
           <select id="sandbox-target" value={selectedTarget} onChange={(event) => setSelectedTarget(event.target.value as keyof typeof targets)}>
@@ -97,25 +104,25 @@ export function CameraStage({ mission }: CameraStageProps) {
         </div>
       )}
 
-      {!complete && <div className="mission-hud">
+      {!calibrationOnly && !complete && <div className="mission-hud">
         <div><span>{strings.mission.target}</span><strong>{mission.symbols[missionState.session.targetIndex] ?? 'SEND'}</strong></div>
         <div><span>{strings.mission.message}</span><strong>{missionState.session.message || '—'}</strong></div>
         <div><span>{strings.mission.status}</span><strong>{missionState.recognition.phase}</strong></div>
       </div>}
 
-      {!complete && <p className="mission-prompt">
+      {!calibrationOnly && !complete && <p className="mission-prompt">
         {missionState.session.message === mission.phrase ? strings.mission.sendPrompt : strings.mission.activePrompt}
         {' '}{strings.mission.deletePrompt}
       </p>}
 
-      {!complete && <ErrorHint
+      {!calibrationOnly && !complete && <ErrorHint
         hint={missionState.hint}
         action={missionState.error ? 'CORRECT_THIS' : missionState.holdProgress > 0 ? 'HOLD' : 'SEARCHING'}
         holdProgress={missionState.holdProgress}
         locked={missionState.recognition.phase === 'SUCCESS'}
       />}
 
-      {complete && <section className="mission-result" role="status" aria-live="polite">
+      {!calibrationOnly && complete && <section className="mission-result" role="status" aria-live="polite">
         <p className="eyebrow">{mission.title}</p>
         <h2>{strings.mission.resultTitle}</h2>
         <strong className="result-message">{missionState.session.message}</strong>
@@ -127,7 +134,7 @@ export function CameraStage({ mission }: CameraStageProps) {
         </dl>
       </section>}
 
-      {status === 'ready' && (
+      {!calibrationOnly && status === 'ready' && (
         <div className="camera-status" role="status" aria-live="polite">
           <p>{strings.camera.states.ready}</p>
           <p>{strings.pose.states[pose.status]}</p>

@@ -74,6 +74,19 @@ h1 {
   line-height: 1.6;
 }
 
+.landing-note { margin: -1rem 0 2rem; color: #d6f36b; font-size: 0.9rem; }
+.calibration-panel, .tutorial { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding: 1.25rem; border: 1px solid #314158; border-radius: 1rem; background: #101827; }
+.calibration-panel h2, .tutorial h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.2rem); }
+.calibration-instruction { margin: 0; color: #d6f36b; line-height: 1.5; }
+.calibration-list { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.calibration-list li { color: #b9c5d6; }
+.calibration-list li span { display: inline-grid; width: 1.5rem; margin-right: 0.35rem; place-items: center; color: #ffb86b; }
+.calibration-list li.is-passed { color: #d6f36b; }
+.calibration-list li.is-passed span { color: #d6f36b; }
+.tutorial ol { display: grid; gap: 1rem; margin: 0; padding-left: 1.4rem; color: #b9c5d6; line-height: 1.5; }
+.tutorial strong { color: #f4f7fb; }
+.tutorial .button-secondary { margin-top: 0; }
+
 .camera-stage {
   margin: 2rem 0 1.25rem;
 }

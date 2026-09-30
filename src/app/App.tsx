@@ -3,11 +3,20 @@ import { CameraStage } from '../components/CameraStage'
 import { strings } from '../i18n/strings'
 import { MISSION_DATA, type MissionData } from '../game/missionData'
 
-type View = 'welcome' | 'missions' | 'camera'
+type View = 'welcome' | 'calibration' | 'tutorial' | 'missions' | 'camera'
 
 function App() {
   const [view, setView] = useState<View>('welcome')
   const [mission, setMission] = useState<MissionData>(MISSION_DATA[0])
+
+  const startMission = () => {
+    const AudioContextConstructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (AudioContextConstructor) {
+      const context = new AudioContextConstructor()
+      void context.resume().finally(() => context.close())
+    }
+    setView('calibration')
+  }
 
   return (
     <main className="app-shell">
@@ -17,11 +26,29 @@ function App() {
         {view === 'welcome' ? (
           <>
             <p className="lede">{strings.app.intro}</p>
+            <p className="landing-note">{strings.app.cameraNote}</p>
             <p className="eyebrow">{strings.app.alphabetNotice}</p>
-            <button type="button" onClick={() => setView('missions')}>
+            <button type="button" onClick={startMission}>
               {strings.app.startMission}
             </button>
           </>
+        ) : view === 'calibration' ? (
+          <>
+            <CameraStage mission={mission} calibrationOnly onCalibrationReady={() => setView('tutorial')} />
+            <button type="button" className="button-secondary" onClick={() => setView('welcome')}>{strings.app.back}</button>
+          </>
+        ) : view === 'tutorial' ? (
+          <section className="tutorial" aria-labelledby="tutorial-title">
+            <p className="eyebrow">QUICK TUTORIAL</p>
+            <h2 id="tutorial-title">Three rules for a clear signal</h2>
+            <ol>
+              <li><strong>Show the highlighted pose.</strong> Match the ghost direction with both arms.</li>
+              <li><strong>Hold steady.</strong> The signal locks when your body stops moving.</li>
+              <li><strong>Fix the highlighted error, then retry.</strong> One correction is all you need.</li>
+            </ol>
+            <button type="button" onClick={() => setView('missions')}>Start mission</button>
+            <button type="button" className="button-secondary" onClick={() => setView('missions')}>Skip tutorial</button>
+          </section>
         ) : view === 'missions' ? (
           <>
             <h2>{strings.mission.selectTitle}</h2>

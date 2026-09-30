@@ -2,6 +2,7 @@ import { elbowAngle, distance, subtract } from '../utils/geometry'
 import { deg, signedAngleDiff, wrapAngle } from '../utils/math'
 import { POSE_LANDMARK, type PoseLandmark } from './landmarkTypes'
 import type { NormalizedPose } from './normalization'
+import { VISION_CONFIG } from '../recognition/thresholds'
 
 export interface ArmFeatures {
   armAngleDeg: number
@@ -22,6 +23,8 @@ export interface PoseFeatures {
   /** 0..1 confidence that the torso faces the camera, derived from shoulder depth symmetry. */
   bodyOrientationScore?: number
   orientationVisibility?: number
+  leftWristAboveShoulder?: boolean
+  rightWristAboveShoulder?: boolean
 }
 
 function landmark(frame: NormalizedPose, index: number): PoseLandmark | undefined {
@@ -60,6 +63,8 @@ export function extractPoseFeatures(frame: NormalizedPose): PoseFeatures {
   const rightShoulder = landmark(frame, POSE_LANDMARK.rightShoulder)
   const leftHip = landmark(frame, POSE_LANDMARK.leftHip)
   const rightHip = landmark(frame, POSE_LANDMARK.rightHip)
+  const leftWrist = landmark(frame, POSE_LANDMARK.leftWrist)
+  const rightWrist = landmark(frame, POSE_LANDMARK.rightWrist)
   const shoulderLine = leftShoulder && rightShoulder ? subtract({ x: rightShoulder.x, y: rightShoulder.y }, { x: leftShoulder.x, y: leftShoulder.y }) : { x: 0, y: 0 }
   const torso = leftHip && rightHip && leftShoulder && rightShoulder
     ? subtract({ x: (leftHip.x + rightHip.x) / 2, y: (leftHip.y + rightHip.y) / 2 }, { x: (leftShoulder.x + rightShoulder.x) / 2, y: (leftShoulder.y + rightShoulder.y) / 2 })
@@ -89,5 +94,7 @@ export function extractPoseFeatures(frame: NormalizedPose): PoseFeatures {
     frameValid: frame.frameValid,
     bodyOrientationScore,
     orientationVisibility,
+    leftWristAboveShoulder: Boolean(leftShoulder && leftWrist && leftShoulder.y - leftWrist.y >= VISION_CONFIG.raisedMinAboveShoulderNorm),
+    rightWristAboveShoulder: Boolean(rightShoulder && rightWrist && rightShoulder.y - rightWrist.y >= VISION_CONFIG.raisedMinAboveShoulderNorm),
   }
 }
