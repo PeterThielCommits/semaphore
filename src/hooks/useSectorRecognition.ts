@@ -7,6 +7,8 @@ import type { PoseFeatures } from '../vision/features'
 import { LiveAttemptTracker, type LiveAttemptState } from '../recognition/liveAttempt'
 import type { PoseTarget } from '../recognition/errorTypes'
 import { evaluateCalibration, initialCalibration, type CalibrationSnapshot } from '../recognition/calibration'
+import { signedAngleDiff } from '../utils/math'
+import { VISION_CONFIG } from '../recognition/thresholds'
 
 const invalidFeatures: PoseFeatures = {
   leftArm: { armAngleDeg: Number.NaN, elbowAngleDeg: Number.NaN, wristDistNorm: Number.NaN, visibility: 0, landmarkVisibility: { shoulder: 0, elbow: 0, wrist: 0 } },
@@ -20,13 +22,18 @@ const invalidFeatures: PoseFeatures = {
   rightWristAboveShoulder: false,
 }
 
-export function useSectorRecognition(frameRef: React.MutableRefObject<PoseFrame | null>, target: PoseTarget, cameraReady = false) {
+export function useSectorRecognition(frameRef: React.MutableRefObject<PoseFrame | null>, target: PoseTarget, cameraReady = false, brightness: number | null = null) {
   const resultRef = useRef<SectorRecognitionResult | null>(null)
   const [result, setResult] = useState<SectorRecognitionResult | null>(null)
   const featuresRef = useRef<PoseFeatures | null>(null)
   const attemptRef = useRef<LiveAttemptState | null>(null)
   const [attempt, setAttempt] = useState<LiveAttemptState | null>(null)
   const [calibration, setCalibration] = useState<CalibrationSnapshot>(initialCalibration)
+  const cameraReadyRef = useRef(cameraReady)
+  const brightnessRef = useRef(brightness)
+
+  cameraReadyRef.current = cameraReady
+  brightnessRef.current = brightness
 
   useEffect(() => {
     const tracker = new DirectionalSectorTracker()
@@ -49,19 +56,20 @@ export function useSectorRecognition(frameRef: React.MutableRefObject<PoseFrame 
         featuresRef.current = features
         resultRef.current = next
         attemptRef.current = nextAttempt
-        const angleDelta = previousFeatures
+        const validForStability = features.frameValid && Number.isFinite(features.leftArm.armAngleDeg) && Number.isFinite(features.rightArm.armAngleDeg)
+        const angleDelta = previousFeatures && validForStability
           ? Math.max(
-            Math.abs(features.leftArm.armAngleDeg - previousFeatures.leftArm.armAngleDeg),
-            Math.abs(features.rightArm.armAngleDeg - previousFeatures.rightArm.armAngleDeg),
-          )
+             Math.abs(signedAngleDiff(previousFeatures.leftArm.armAngleDeg, features.leftArm.armAngleDeg)),
+             Math.abs(signedAngleDiff(previousFeatures.rightArm.armAngleDeg, features.rightArm.armAngleDeg)),
+           )
           : 0
-        if (Number.isFinite(angleDelta) && angleDelta <= 3) stableSince ||= frame.timestamp
+        if (validForStability && previousFeatures && Number.isFinite(angleDelta) && angleDelta <= VISION_CONFIG.calibrationStableAngleDeltaDeg) stableSince ||= frame.timestamp
         else stableSince = 0
         previousFeatures = features
         if (now - lastUiUpdate >= 100) {
           setResult(next)
           setAttempt(nextAttempt)
-          setCalibration(evaluateCalibration(cameraReady, features, stableSince > 0 && frame.timestamp - stableSince >= 1000))
+           setCalibration(evaluateCalibration(cameraReadyRef.current, features, stableSince > 0 && frame.timestamp - stableSince >= VISION_CONFIG.calibrationHoldMs, brightnessRef.current))
           lastUiUpdate = now
         }
       }
@@ -69,7 +77,7 @@ export function useSectorRecognition(frameRef: React.MutableRefObject<PoseFrame 
     }
     animationFrame = requestAnimationFrame(update)
     return () => cancelAnimationFrame(animationFrame)
-  }, [cameraReady, frameRef, target])
+  }, [frameRef, target])
 
   return { result, resultRef, featuresRef, attempt, attemptRef, calibration }
 }

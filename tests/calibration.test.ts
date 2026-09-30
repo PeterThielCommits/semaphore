@@ -28,4 +28,14 @@ describe('calibration', () => {
     expect(snapshot.ready).toBe(false)
     expect(snapshot.instruction).toContain('shoulders')
   })
+
+  it('allows normal pose-landmarker jitter while holding the pose', () => {
+    const snapshot = evaluateCalibration(true, features, true)
+    expect(snapshot.checks.find((check) => check.id === 'stable')?.passed).toBe(true)
+  })
+
+  it('does not treat an unavailable brightness measurement as dark', () => {
+    const snapshot = evaluateCalibration(true, features, true, null)
+    expect(snapshot.checks.find((check) => check.id === 'lighting')?.passed).toBe(true)
+  })
 })

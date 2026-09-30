@@ -1,5 +1,6 @@
 export const VISION_CONFIG = {
   minVisibility: 0.5,
+  minBrightness: 42,
   recorderDurationMs: 10_000,
   smoothingWindow: 5,
   sectorCount: 8,
@@ -15,6 +16,8 @@ export const VISION_CONFIG = {
   angleToleranceDeg: 20,
   maxTorsoTiltDeg: 12,
   stabilityMaxDegPerSec: 30,
+  calibrationStableAngleDeltaDeg: 8,
+  calibrationHoldMs: 1000,
   lowConfidenceHoldMs: 300,
   landmarkJumpMaxNorm: 1,
   minShoulderWidthFrac: 0.1,
