@@ -1,5 +1,5 @@
 # STATE
-LAST_DONE: S10 — final lock source audit, demo script, automated and HTTP smoke checks
+LAST_DONE: S10 — final lock source audit, demo script, automated and HTTP smoke checks (lock commit 5edbcbf)
 CURRENT_PHASE: S10 partial — final code/docs locked; physical demo and official submission checklist remain user actions
 NEXT: User: run the camera/demo rehearsal, reread official submission rules, complete the form, then optionally tag submission
 GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[~] S8C[~] S9A[x] S9B[x] S10[~]
