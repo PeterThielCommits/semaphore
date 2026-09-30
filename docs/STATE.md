@@ -1,13 +1,13 @@
 # STATE
-LAST_DONE: Full Russian localization — UI strings, camera flow, Error Mode, result, practice and debug surfaces translated; automated gates pass
-CURRENT_PHASE: S10 partial — localization code/build gates pass; physical camera matrix and official submission checklist remain user actions
+LAST_DONE: Error Mode UX hardening — compact measured Russian correction hierarchy, direction marker, mobile-safe card; automated gates pass
+CURRENT_PHASE: Error Mode UX hardening complete in code — physical camera matrix and official submission checklist remain user actions
 NEXT: User: run the camera/demo rehearsal, reread official submission rules, complete the form, then optionally tag submission
 GATES: S0[x] S1[~] S2A[~] S2B[~] S3A[x] S3B[~] S4A[x] S4B[~] S5A[x] S5B[x] S5C[~] S5D[~] S6A[~] S6B[~] S6C[~] S7A[~] S7B[~] S7C[~] S8A[x] S8B[~] S8C[~] S9A[x] S9B[x] S10[~]
 STACK: react/ts/vite; browser getUserMedia + self-hosted @mediapipe/tasks-vision Pose Landmarker Lite; VIDEO mode; GPU with CPU fallback; local model/WASM assets
 CONVENTION: preview is mirrored by CSS; toRecognitionSpace is the only x transform (x →1-x); recognition space =0°=UP, clockwise; semantic leftWrist is landmark15
-WHAT_CHANGED: S10 removed unconditional pose delegate console logs, added docs/DEMO_SCRIPT.md with 60-second and 3-minute rehearsals, hardened calibration with measured low-light guidance, wrap-safe jitter tolerance, stable hold refs across brightness updates, explicit elbow/error debug metrics, and clearer start instructions; localization translated all visible UI copy to Russian without recognition changes
-TESTS: npm run typecheck ✓; npm test ✓ (156 tests / 26 files); npm run build ✓; local preview root/model HTTP 200; production root/debug URLs HTTP 200; calibration hold fix and localization gates pass; Git chronology audited
-GATE_STATUS: S10 PARTIAL — calibration code/build gates pass; low-light and elbow diagnostics are implemented; camera actions, live Error Mode correction, full mission, second-device checks, and official submission form remain manual
+WHAT_CHANGED: S10 removed unconditional pose delegate console logs, added docs/DEMO_SCRIPT.md with 60-second and 3-minute rehearsals, hardened calibration with measured low-light guidance, wrap-safe jitter tolerance, stable hold refs across brightness updates, explicit elbow/error debug metrics, and clearer start instructions; localization translated all visible UI copy to Russian without recognition changes; Error Mode now separates short reason/action/retry copy and shows a measured direction marker
+TESTS: npm run typecheck ✓; npm test ✓ (156 tests / 26 files); npm run build ✓; local preview root/model HTTP 200; production root/debug URLs HTTP 200; calibration hold fix, localization, and Error Mode UX gates pass; Git chronology audited
+GATE_STATUS: Error Mode UX code gate PASS — analyzer priority/debounce and build gates pass; camera actions, live Error Mode correction, full mission, mobile viewport, second-device checks, and official submission form remain manual
 ALPHABET: Directional Demo Alphabet (A–F), verified:false until camera measurements; ordered pairs: yes; perspective: signalperson anatomical left/right
 GO/NO-GO: M1 <todo> M2 <pending> M3 <todo> M4 <todo> → level L<pending M2>
 KEY FILES: src/app/App.tsx; src/components/CameraStage.tsx; src/components/MissionHUD.tsx; src/components/StatusPill.tsx; src/styles.css; docs/DEMO_SCRIPT.md

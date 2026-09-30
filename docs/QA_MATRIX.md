@@ -10,7 +10,7 @@ Build gate: `npm run typecheck`, `npm test` (156/156), and `npm run build` PASS.
 
 A — угол; B — локоть; C — кисть вне кадра; D — корпус повёрнут; E — нестабильность; F — не та рука; G — граница сектора; H — повтор буквы.
 
-Automated S4B coverage: A/B/C/D/E/F/G/H remain PASS in `tests/errorAnalyzer.test.ts`; live temporal wiring and correction-to-lock are PASS in `tests/liveAttempt.test.ts`.
+Automated S4B coverage: A/B/C/D/E/F/G/H remain PASS in `tests/errorAnalyzer.test.ts`; live temporal wiring and correction-to-lock are PASS in `tests/liveAttempt.test.ts`. Error Mode copy now presents one short measured reason, one concrete action, and a visible retry cue; angle/sector corrections show a small direction marker without covering the camera preview.
 
 Diagnostic follow-up: `?debug=1` now shows left/right arm angle, elbow angle, visibility, active error code, and the configured elbow threshold. Calibration reports a concrete low-light instruction when sampled brightness is below 42/255; this requires a physical camera run for PASS evidence.
 
@@ -60,3 +60,14 @@ Critical tests: angle noise ±8°, operating distance 1.5–2 m, mirror/left-rig
 ### Red-team scenarios
 
 The executable checks cover the deterministic equivalents of wrong angle, bent elbow, missing wrist, body orientation, instability, wrong side, sector boundary, repeated symbol, mirror semantics, low confidence pause, service gesture priority, and model/camera retry paths. The §40 physical scenarios (distance, lighting, occlusion, background motion, device performance, permission denial, production refresh) remain **PENDING** because this session has no camera, second device, or production URL access. No camera PASS or numeric reliability claim is inferred.
+
+### Error Mode UX hardening (current session)
+
+| Check | Status | Evidence |
+|---|---|---|
+| One correction, no message list | PASS | `ErrorHint` renders one active `HintController` error only. |
+| Reason → action → retry hierarchy | PASS | `src/components/ErrorHint.tsx`; Russian labels in `src/i18n/strings.ts`. |
+| Existing thresholds remain source of measured values | PASS | Analyzer still reads `VISION_CONFIG`; no new recognition thresholds added. |
+| Success clears correction | PASS | Existing `LiveAttemptTracker` and HintController tests pass; physical confirmation remains pending. |
+| Mobile readability / preview remains usable | CODE PASS | Compact responsive card and unchanged camera overlay; viewport/camera confirmation remains manual. |
+| Physical gesture matrix | PENDING | Requires real camera run for correct, wrong, incomplete, landmark loss, and recovery cases. |

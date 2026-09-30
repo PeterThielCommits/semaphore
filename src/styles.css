@@ -76,6 +76,7 @@ h1 {
 
 .landing-note { margin: -1rem 0 2rem; color: #d6f36b; font-size: 0.9rem; }
 .calibration-panel, .tutorial { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding: 1.25rem; border: 1px solid #314158; border-radius: 1rem; background: #101827; }
+.calibration-panel > p { margin: 0; color: #b9c5d6; line-height: 1.5; }
 .calibration-panel h2, .tutorial h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.2rem); }
 .calibration-instruction { margin: 0; color: #d6f36b; line-height: 1.5; }
 .calibration-list { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -217,8 +218,11 @@ h1 {
 .error-hint-icon { display: grid; width: 1.7rem; height: 1.7rem; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #101827; background: #ffb86b; font-weight: 900; }
 .error-hint--quiet .error-hint-icon { background: #a4d8ff; }
 .error-hint--locked .error-hint-icon { background: #d6f36b; }
-.error-hint p { margin: 0.25rem 0 0; color: #d4deec; line-height: 1.45; }
-.error-hint-action { color: #fff !important; }
+.error-hint p { margin: 0.25rem 0 0; color: #d4deec; line-height: 1.35; }
+.error-hint-reason { font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 700; }
+.error-hint-label, .error-hint-retry { display: block; margin-top: 0.75rem; color: #ffcf9a; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.14em; }
+.error-hint-action { margin-top: 0.15rem !important; color: #fff !important; font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 700; }
+.error-hint-retry { color: #d6f36b; }
 .error-hint progress { width: min(20rem, 100%); margin-top: 0.65rem; accent-color: #d6f36b; }
 
 .error-sandbox { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-top: 0.8rem; color: #d6f36b; font-size: 0.8rem; }
