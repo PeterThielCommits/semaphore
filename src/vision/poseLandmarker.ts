@@ -22,12 +22,9 @@ async function createWithDelegate(delegate: PoseDelegate) {
 export async function createPoseLandmarker(): Promise<PoseLandmarkerInstance> {
   try {
     const landmarker = await createWithDelegate('GPU')
-    console.info('[pose] delegate=GPU')
     return { landmarker, delegate: 'GPU' }
-  } catch (gpuError) {
-    console.warn('[pose] GPU unavailable, falling back to CPU', gpuError)
+  } catch {
     const landmarker = await createWithDelegate('CPU')
-    console.info('[pose] delegate=CPU')
     return { landmarker, delegate: 'CPU' }
   }
 }
